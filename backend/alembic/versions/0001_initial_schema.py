@@ -8,7 +8,7 @@ from typing import Sequence, Union
 
 import sqlalchemy as sa
 from alembic import op
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import ENUM, JSONB, UUID
 
 revision: str = "0001"
 down_revision: Union[str, None] = None
@@ -17,10 +17,6 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.execute("CREATE TYPE listing_source AS ENUM ('immobiliare', 'idealista')")
-    op.execute("CREATE TYPE listing_type AS ENUM ('vendita', 'affitto')")
-    op.execute("CREATE TYPE contrada_confidence AS ENUM ('certain', 'probable', 'uncertain', 'none')")
-
     op.create_table(
         "listings",
         sa.Column("id", UUID(as_uuid=True), primary_key=True),
@@ -68,7 +64,7 @@ def upgrade() -> None:
     op.create_table(
         "scraping_runs",
         sa.Column("id", UUID(as_uuid=True), primary_key=True),
-        sa.Column("source", sa.Enum("immobiliare", "idealista", name="listing_source"), nullable=False),
+        sa.Column("source", ENUM("immobiliare", "idealista", name="listing_source", create_type=False), nullable=False),
         sa.Column("started_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
         sa.Column("completed_at", sa.DateTime(timezone=True)),
         sa.Column("status", sa.String(50), server_default="running"),

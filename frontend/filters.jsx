@@ -2,6 +2,9 @@
 
 const { useState: useStateF, useEffect: useEffectF, useMemo: useMemoF } = React;
 
+const FLOOR_LABELS = ['T', '1°', '2°', '3°', '4°', '4°+', 'Ultimo'];
+window.FLOOR_LABELS = FLOOR_LABELS;
+
 const DEFAULT_FILTERS = {
   contrade: [],            // array of contrada names; empty = all
   tipo: 'tutti',           // tutti | vendita | affitto
@@ -11,10 +14,63 @@ const DEFAULT_FILTERS = {
   size_max: '',
   rooms_min: 0,            // 0 = any
   bathrooms_min: 0,
-  floor: 'any',            // any | terra | 1-3 | 4+ | ultimo
+  floor_lo: 0,             // 0=T … 6=Ultimo
+  floor_hi: 6,
   sort: 'newest',
 };
 window.DEFAULT_FILTERS = DEFAULT_FILTERS;
+
+function FloorRangeSlider({ lo, hi, onChange }) {
+  const N = 6;
+  const loPercent = (lo / N) * 100;
+  const hiPercent = (hi / N) * 100;
+
+  const handleLo = (e) => {
+    const v = Number(e.target.value);
+    onChange(v, Math.max(v, hi));
+  };
+  const handleHi = (e) => {
+    const v = Number(e.target.value);
+    onChange(Math.min(lo, v), v);
+  };
+
+  const isDefault = lo === 0 && hi === N;
+  const rangeLabel = isDefault
+    ? 'Qualsiasi'
+    : lo === hi
+      ? FLOOR_LABELS[lo]
+      : `${FLOOR_LABELS[lo]} – ${FLOOR_LABELS[hi]}`;
+
+  return (
+    <div className="floor-slider">
+      <div className="floor-slider__value">{rangeLabel}</div>
+      <div className="floor-slider__track-wrap">
+        <div className="floor-slider__track" style={{
+          background: `linear-gradient(to right, var(--line) ${loPercent}%, var(--accent) ${loPercent}%, var(--accent) ${hiPercent}%, var(--line) ${hiPercent}%)`
+        }}/>
+        <input
+          type="range" min="0" max={N} step="1"
+          value={lo}
+          onChange={handleLo}
+          className="floor-slider__input"
+          style={{ zIndex: lo > hi - 1 ? 5 : 3 }}
+        />
+        <input
+          type="range" min="0" max={N} step="1"
+          value={hi}
+          onChange={handleHi}
+          className="floor-slider__input"
+          style={{ zIndex: lo > hi - 1 ? 3 : 5 }}
+        />
+      </div>
+      <div className="floor-slider__labels">
+        {FLOOR_LABELS.map((l, i) => (
+          <span key={i} className={`floor-slider__tick${i >= lo && i <= hi ? ' is-active' : ''}`}>{l}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function FilterSidebar({ filters, setFilters, counts, onClose, mobile = false }) {
   const update = (patch) => setFilters({ ...filters, ...patch });
@@ -161,16 +217,11 @@ function FilterSidebar({ filters, setFilters, counts, onClose, mobile = false })
       {/* Piano */}
       <div className="filter-group">
         <h3 className="filter-group__title">Piano</h3>
-        <div className="select-wrap">
-          <select className="select" value={filters.floor} onChange={e => update({ floor: e.target.value })}>
-            <option value="any">Qualsiasi</option>
-            <option value="terra">Piano terra</option>
-            <option value="1-3">1° – 3° piano</option>
-            <option value="4+">4° piano e oltre</option>
-            <option value="ultimo">Ultimo piano</option>
-          </select>
-          <Icon.Chevron width="14" height="14"/>
-        </div>
+        <FloorRangeSlider
+          lo={filters.floor_lo}
+          hi={filters.floor_hi}
+          onChange={(lo, hi) => update({ floor_lo: lo, floor_hi: hi })}
+        />
       </div>
 
       <button className="btn btn--ghost btn--full" onClick={reset}>Cancella filtri</button>

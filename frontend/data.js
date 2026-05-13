@@ -46,7 +46,7 @@ window.API = {
    * Returns { listings, total, page, per_page, total_pages }
    */
   async fetchListings({ contrade = [], tipo, prezzo_min, prezzo_max, size_min, size_max,
-    rooms_min, bathrooms_min, floor, source, sort = 'newest', page = 1, per_page = 12 } = {}) {
+    rooms_min, bathrooms_min, floor_lo = 0, floor_hi = 6, source, sort = 'newest', page = 1, per_page = 12 } = {}) {
     const params = { sort, page, per_page };
     if (contrade.length > 0) params.contrada = contrade.join(',');
     if (tipo && tipo !== 'tutti') params.tipo = tipo;
@@ -56,13 +56,11 @@ window.API = {
     if (size_max) params.size_max = size_max;
     if (rooms_min > 0) params.rooms_min = rooms_min;
     if (bathrooms_min > 0) params.bathrooms_min = bathrooms_min;
-    if (floor && floor !== 'any') {
-      // translate floor filter to floor_min for the API
-      if (floor === 'terra') params.floor_min = 0;
-      else if (floor === '1-3') { params.floor_min = 1; params.floor_max = 3; }
-      else if (floor === '4+') params.floor_min = 4;
-      // 'ultimo' handled client-side — no direct API param, filter post-fetch
-    }
+    // floor_lo: 0=T,1=1°,2=2°,3=3°,4=4°,5=4°+,6=Ultimo(client-side)
+    // floor_hi: same; 5=4°+(no upper cap), 6=Ultimo(client-side)
+    if (floor_lo > 0 && floor_lo < 6) params.floor_min = floor_lo === 5 ? 4 : floor_lo;
+    if (floor_hi < 5) params.floor_max = floor_hi;
+    // floor_lo===6 (only Ultimo) and floor_hi===6 are handled client-side post-fetch
     if (source) params.source = source;
     return apiFetch('/listings', params);
   },

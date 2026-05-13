@@ -1,6 +1,6 @@
 """
 Orchestrates a full scraping run for one source:
-  1. Call Apify actor
+  1. Fetch raw items (placeholder data for now)
   2. Normalize raw items
   3. Upsert into DB
   4. Deactivate stale listings
@@ -12,36 +12,13 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import update
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.database import AsyncSessionLocal
 from app.db.models import Listing, ScrapingRun
-from app.scraping.apify_client import ACTOR_IDEALISTA, ACTOR_IMMOBILIARE, get_apify_client
 from app.scraping.normalizer import NORMALIZERS
+from app.scraping.placeholder import get_placeholder_items
 
 logger = logging.getLogger(__name__)
-
-_ACTOR_MAP = {
-    "immobiliare": ACTOR_IMMOBILIARE,
-    "idealista": ACTOR_IDEALISTA,
-}
-
-_ACTOR_INPUT = {
-    "immobiliare": {
-        "startUrls": [
-            {"url": "https://www.immobiliare.it/vendita-case/siena/"},
-            {"url": "https://www.immobiliare.it/affitto-case/siena/"},
-        ],
-        "maxItems": 500,
-    },
-    "idealista": {
-        "startUrls": [
-            {"url": "https://www.idealista.it/vendita-case/siena-si/"},
-            {"url": "https://www.idealista.it/affitto-case/siena-si/"},
-        ],
-        "maxItems": 500,
-    },
-}
 
 
 async def run_scraping(source: str) -> dict:
@@ -49,9 +26,7 @@ async def run_scraping(source: str) -> dict:
     Runs a full scraping cycle for the given source.
     Returns a summary dict.
     """
-    actor_id = _ACTOR_MAP[source]
     normalize = NORMALIZERS[source]
-    client = get_apify_client()
 
     async with AsyncSessionLocal() as db:
         run = ScrapingRun(id=uuid.uuid4(), source=source, status="running")
@@ -60,7 +35,7 @@ async def run_scraping(source: str) -> dict:
         run_id_db = run.id
 
     try:
-        raw_items = await client.scrape(actor_id, _ACTOR_INPUT[source])
+        raw_items = get_placeholder_items(source)
         listings_found = len(raw_items)
         new_count = 0
         updated_count = 0

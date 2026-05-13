@@ -119,11 +119,13 @@ function ActiveChips({ filters, setFilters }) {
     key: 'b', label: `${filters.bathrooms_min}+ bagni`,
     remove: () => setFilters({ ...filters, bathrooms_min: 0 }),
   });
-  if (filters.floor !== 'any') {
-    const labels = { terra: 'Piano terra', '1-3': '1°-3° piano', '4+': '4°+ piano', ultimo: 'Ultimo piano' };
+  if (filters.floor_lo > 0 || filters.floor_hi < 6) {
+    const lo = filters.floor_lo, hi = filters.floor_hi;
+    const FL = window.FLOOR_LABELS;
+    const label = lo === hi ? `Piano: ${FL[lo]}` : `Piano: ${FL[lo]} – ${FL[hi]}`;
     chips.push({
-      key: 'fl', label: labels[filters.floor],
-      remove: () => setFilters({ ...filters, floor: 'any' }),
+      key: 'fl', label,
+      remove: () => setFilters({ ...filters, floor_lo: 0, floor_hi: 6 }),
     });
   }
   if (chips.length === 0) return null;
@@ -238,8 +240,8 @@ function HomePage() {
       .then(data => {
         if (cancelled) return;
         let items = data.listings;
-        // 'ultimo' floor filter: no API param, apply client-side
-        if (debouncedFilters.floor === 'ultimo') {
+        // floor_lo===6 means "only Ultimo piano" — no numeric API param, filter client-side
+        if (debouncedFilters.floor_lo === 6) {
           items = items.filter(l => l.floor != null && l.floor === l.floor_total);
         }
         setListings(items);
