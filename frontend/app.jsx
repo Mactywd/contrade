@@ -262,7 +262,7 @@ function HomePage() {
 
   return (
     <>
-      <section className="hero">
+      {/* <section className="hero">
         <div className="hero__eyebrow">Siena · 17 contrade · 3 terzi</div>
         <h1 className="hero__title">
           Cerca casa <em>per contrada.</em><br/>
@@ -273,7 +273,7 @@ function HomePage() {
           e Idealista, mappati sulle contrade ufficiali. Nessuna intermediazione,
           un click per andare alla fonte.
         </p>
-      </section>
+      </section> */}
 
       <div className="mobile-toolbar">
         <button className="btn btn--ghost" onClick={() => setDrawerOpen(true)}>

@@ -17,13 +17,34 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    # Create enum types explicitly before CREATE TABLE so asyncpg doesn't auto-create
+    # them mid-transaction (which can leave zombie types on partial failure).
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE listing_source AS ENUM ('immobiliare', 'idealista');
+        EXCEPTION WHEN duplicate_object THEN NULL;
+        END $$;
+    """)
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE listing_type AS ENUM ('vendita', 'affitto');
+        EXCEPTION WHEN duplicate_object THEN NULL;
+        END $$;
+    """)
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE contrada_confidence AS ENUM ('certain', 'probable', 'uncertain', 'none');
+        EXCEPTION WHEN duplicate_object THEN NULL;
+        END $$;
+    """)
+
     op.create_table(
         "listings",
         sa.Column("id", UUID(as_uuid=True), primary_key=True),
         sa.Column("external_id", sa.String(255), nullable=False),
-        sa.Column("source", sa.Enum("immobiliare", "idealista", name="listing_source"), nullable=False),
+        sa.Column("source", ENUM("immobiliare", "idealista", name="listing_source", create_type=False), nullable=False),
         sa.Column("source_url", sa.Text, nullable=False),
-        sa.Column("listing_type", sa.Enum("vendita", "affitto", name="listing_type"), nullable=False),
+        sa.Column("listing_type", ENUM("vendita", "affitto", name="listing_type", create_type=False), nullable=False),
         sa.Column("title", sa.Text),
         sa.Column("description", sa.Text),
         sa.Column("price", sa.Integer),
@@ -38,7 +59,7 @@ def upgrade() -> None:
         sa.Column("civic_number", sa.Integer),
         sa.Column("civic_letter", sa.String(1)),
         sa.Column("contrada", sa.String(100)),
-        sa.Column("contrada_confidence", sa.Enum("certain", "probable", "uncertain", "none", name="contrada_confidence"), server_default="none"),
+        sa.Column("contrada_confidence", ENUM("certain", "probable", "uncertain", "none", name="contrada_confidence", create_type=False), server_default="none"),
         sa.Column("lat", sa.Numeric(9, 6)),
         sa.Column("lng", sa.Numeric(9, 6)),
         sa.Column("images", JSONB, server_default="[]"),
