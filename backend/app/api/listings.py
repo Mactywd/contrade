@@ -30,6 +30,7 @@ def _listing_to_dict(row: Listing, include_description: bool = False) -> dict:
         "civic_number": row.civic_number,
         "contrada": row.contrada,
         "contrada_confidence": row.contrada_confidence,
+        "contrada_candidates": row.contrada_candidates or [],
         "images": row.images or [],
         "features": row.features or [],
         "scraped_at": row.scraped_at.isoformat() if row.scraped_at else None,
@@ -61,7 +62,10 @@ async def list_listings(
 
     if contrada:
         contrade_list = [c.strip() for c in contrada.split(",") if c.strip()]
-        stmt = stmt.where(Listing.contrada.in_(contrade_list))
+        stmt = stmt.where(
+            Listing.contrada.in_(contrade_list)
+            | Listing.contrada_candidates.overlap(contrade_list)
+        )
     if tipo:
         stmt = stmt.where(Listing.listing_type == tipo)
     if prezzo_min is not None:
