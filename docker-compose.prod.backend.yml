@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+    restart: unless-stopped
+
+  backend:
+    image: ghcr.io/goldenhourai/contrade-backend:${IMAGE_TAG:-latest}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    networks:
+      - internal
+      - traefik-public
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik-public"
+      # HTTPS router -> uvicorn :8000 (nessun Nginx davanti)
+      - "traefik.http.routers.contrade-api.rule=Host(`api.contrade.goldenhourai.it`)"
+      - "traefik.http.routers.contrade-api.entrypoints=websecure"
+      - "traefik.http.routers.contrade-api.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.contrade-api.service=contrade-api"
+      - "traefik.http.services.contrade-api.loadbalancer.server.port=8000"
+      # HTTP -> HTTPS redirect
+      - "traefik.http.routers.contrade-api-http.rule=Host(`api.contrade.goldenhourai.it`)"
+      - "traefik.http.routers.contrade-api-http.entrypoints=web"
+      - "traefik.http.routers.contrade-api-http.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true"
+
+volumes:
+  postgres_data:
+
+networks:
+  internal:
+    driver: bridge
+  traefik-public:
+    external: true
