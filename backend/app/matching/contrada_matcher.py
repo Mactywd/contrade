@@ -11,7 +11,7 @@ The CSV has several matching rules per row:
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
@@ -58,6 +58,7 @@ class MatchResult:
     contrada: str | None
     confidence: str  # certain | probable | uncertain | none
     terzo: str | None = None
+    candidates: list[str] = field(default_factory=list)
 
 
 def _normalize(text: str) -> str:
@@ -381,11 +382,18 @@ class ContradaMatcher:
             if rule_type == "other":
                 # Civic/side rule couldn't be parsed (e.g. "lato sx salendo") — the
                 # street is genuinely split between contrade and we can't tell which
-                # side this address is on, so don't guess.
-                return MatchResult(contrada=None, confidence="uncertain", terzo=row["terzo"])
+                # side this address is on, so don't guess, but the one contrada we
+                # do know about is worth surfacing as a contested candidate.
+                return MatchResult(
+                    contrada=None,
+                    confidence="uncertain",
+                    terzo=row["terzo"],
+                    candidates=[row["contrada"]],
+                )
             return MatchResult(contrada=row["contrada"], confidence="certain", terzo=row["terzo"])
 
-        return MatchResult(contrada=None, confidence="uncertain")
+        contested = sorted(non_border["contrada"].unique().tolist())
+        return MatchResult(contrada=None, confidence="uncertain", candidates=contested)
 
 
 @lru_cache(maxsize=1)
