@@ -1,7 +1,7 @@
 // Contrade Casa — data layer
 // Static reference data (colors, names) + async API helpers
 
-const API_BASE = '/api/v1';
+const API_BASE = (window.__CONFIG__ && window.__CONFIG__.API_BASE) || '/api/v1';
 
 // Palette delle 17 contrade (non basata su stemmi/loghi reali)
 window.CONTRADE = [
