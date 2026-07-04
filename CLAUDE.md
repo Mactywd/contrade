@@ -17,10 +17,13 @@ backend/           FastAPI app (Python 3.12, async SQLAlchemy)
     scraping/      Data ingestion pipeline (runner, normalizer, apify_client, cli)
 data/              vie_contrade.csv — street→contrada mapping rules
 nginx/             Nginx config (reverse proxy + static file serving)
-docker-compose.yml Postgres + backend + Nginx
+docker-compose.yml       Local/dev stack: Postgres + backend + Nginx, Nginx port published on host
+docker-compose.prod.yml  Production stack: same services, routed via Traefik instead of a published port
 ```
 
 The entire stack runs via `docker-compose up`. Nginx proxies `/api/*` to the backend and serves the frontend directly.
+
+**`docker-compose.yml` and `docker-compose.prod.yml` are two separate, non-overlapping deployment targets** — one or the other runs depending on context, never both against the same Postgres volume. `nginx/nginx.conf` (listens on port 80 inside the container) is shared by both: the dev compose file remaps it to the host with `"3300:80"`; the prod compose file has no published port at all and instead relies on Traefik routing to container port 80 over the external `traefik-public` network (see Traefik labels in `docker-compose.prod.yml`). If these two ever drift out of sync (e.g. nginx's internal `listen` port changed without checking both compose files), the prod site 502s — this happened once (2026-07, commit `8aab226` changed `listen 80` → `listen 3000` for local dev without updating the Traefik label), fixed in `7fcde39`.
 
 ---
 
@@ -50,8 +53,12 @@ Migrations run automatically at startup via Alembic (`alembic upgrade head` is c
 
 1. Trigger the Apify actor for `source` (`"immobiliare"` or `"idealista"`) via `apify_client.ApifyClient.scrape` and wait for the dataset
 2. Normalize each item via `normalizer.NORMALIZERS[source]`
-3. Upsert into `listings` (conflict on `external_id + source`)
-4. Deactivate listings not seen in the last 48 h from that source
+3. Resolve `address_raw` via `address_resolver.resolve_addresses` (OpenRouter LLM, cached in `address_normalization_cache`) and translate `description` via `description_translator.translate_descriptions` (same LLM, cached in `description_translation_cache`) — both via `matching/openrouter_client.py`
+4. Re-run `ContradaMatcher` against the LLM-resolved street/civic when available; if the LLM confidently found no real street, fall back to `_try_zone_match` (matches zone/district labels directly against the CSV) before giving up
+5. Upsert into `listings` (conflict on `external_id + source`)
+6. Deactivate listings not seen in the last 48 h from that source
+
+When ambiguity is real (no single contrada can be assigned), the contested candidate names are kept in `contrada_candidates` (see Contrada matching below) instead of being discarded — this is what lets `/listings?contrada=` and `/contrade` counts include a listing under every contested contrada, not just show a generic "uncertain" flag.
 
 Actors used: `p9QZzUdBCGXMDuKad` (memo23/immobiliare-scraper) and `oJTRDX4iyfR3erNnv` (dz_omar/idealista-scraper-api), configured in `apify_client.py`. Search URLs (Siena, vendita + affitto) and per-actor input live in `runner.py`'s `_ACTOR_INPUT`. Requires `APIFY_API_TOKEN` in `.env`.
 
@@ -73,11 +80,49 @@ There is no scheduler — scraping only runs when triggered:
 
 ---
 
+## Production deployment
+
+Production runs on host `gn1` (reachable via `ssh gn1`), in `sites/contrade` — a clone of this repo. **Always make changes here first, then deploy**: push from this repo, then on `gn1`: `git pull` and bring the stack up with the **prod** compose file explicitly:
+
+```bash
+ssh gn1
+cd sites/contrade
+git pull
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+Never run plain `docker compose up` (no `-f`) on `gn1` — that targets `docker-compose.yml`, the local/dev file, which publishes a host port instead of going through Traefik and will not be reachable at the real domain (`contrade.goldenhourai.it`). If the site 502s, first check which compose file the running containers were actually started with (`docker compose -f docker-compose.prod.yml ps` vs plain `docker compose ps` — they're different projects/networks) before assuming an app-level bug.
+
+The named `postgres_data` volume persists across `down`/recreate as long as `-v` is never passed to `down`.
+
+### Migrating data from local to production
+
+Production has no scraping scheduled by default, so after a fresh deploy its DB is empty. To seed it from local data instead of running the Apify scraping pipeline there (no `APIFY_API_TOKEN` needed either way):
+
+```bash
+# Local: dump the data tables (schema must already match — both run the same Alembic migrations)
+docker compose exec -T postgres pg_dump -U contrade -d contrade_casa \
+  --data-only --disable-triggers \
+  -t listings -t scraping_runs -t address_normalization_cache -t description_translation_cache \
+  -F c -f /tmp/contrade_data.dump
+docker compose cp postgres:/tmp/contrade_data.dump ./contrade_data.dump
+
+# Transfer and restore into prod
+scp ./contrade_data.dump gn1:/tmp/contrade_data.dump
+ssh gn1 "cd sites/contrade && docker compose -f docker-compose.prod.yml cp /tmp/contrade_data.dump postgres:/tmp/contrade_data.dump && docker compose -f docker-compose.prod.yml exec -T postgres pg_restore -U contrade -d contrade_casa --data-only --disable-triggers /tmp/contrade_data.dump"
+```
+
+`--data-only` requires the target tables to already exist with matching schema (true here since both environments run `alembic upgrade head` on the same migration history) — don't use this approach if the two environments' schemas have diverged.
+
+---
+
 ## Contrada matching
 
 `matching/contrada_matcher.py` loads `data/vie_contrade.csv` (streets → contrada rules) and exposes `get_matcher().match(address_string) -> MatchResult`.
 
 The CSV encodes rules per street segment: `tutti` (whole street), `pari`/`dispari` (even/odd), numeric ranges, `Confine` (border dispute). The matcher returns one of four confidence levels: `certain`, `probable`, `uncertain`, `none`.
+
+`MatchResult` also carries `candidates: list[str]` — populated only when `confidence == "uncertain"` and the ambiguity is between 2+ real contrade (civic-rule fallback with multiple distinct-contrada CSV rows, an unparsable civic rule with a single known contrada, or `runner._try_zone_match`'s disagreeing zone segments). `contrada` itself stays `None` whenever `candidates` is non-empty — the two are mutually exclusive by construction. The pre-existing `border_rows` ("Confine") CSV branch is untouched and always yields `candidates = []`.
 
 The matcher instance is cached via `@lru_cache` — it reads the CSV once per process. Inside Docker the CSV is at `/app/data/vie_contrade.csv`; locally it falls back to `../../data/vie_contrade.csv` relative to the module.
 
@@ -96,17 +141,25 @@ All routes are under `/api/v1/`.
 | POST | `/admin/scraping/trigger` | Bearer | Trigger a manual scraping run |
 | GET | `/admin/scraping/runs` | Bearer | Last 50 scraping run records |
 
-Key filters on `GET /listings`: `contrada` (comma-separated), `tipo` (vendita/affitto), `prezzo_min/max`, `size_min/max`, `rooms_min`, `bathrooms_min`, `floor_min`, `source`, `sort`, `page`, `per_page`.
+Key filters on `GET /listings`: `contrada` (comma-separated), `tipo` (vendita/affitto), `prezzo_min/max`, `size_min/max`, `rooms_min`, `bathrooms_min`, `floor_min`, `source`, `sort`, `page`, `per_page`. The `contrada` filter matches a listing whose `contrada` **or** `contrada_candidates` overlaps the given names — a contested/uncertain listing is filterable and counted under every contested contrada, not just a single resolved one. Same logic applies to the per-contrada counts in `GET /contrade`.
 
 ---
 
 ## Database
 
-PostgreSQL 16. Single Alembic migration at `backend/alembic/versions/0001_initial_schema.py`.
+PostgreSQL 16. Alembic migrations in `backend/alembic/versions/`, applied in order 0001→0005:
 
-Key tables: `listings` (one row per external listing, upserted on `external_id + source`), `scraping_runs` (log of each ingestion cycle).
+| Migration | Adds |
+|---|---|
+| `0001_initial_schema` | `listings`, `scraping_runs` |
+| `0002_address_normalization_cache` | `address_normalization_cache` (LLM address resolution cache) |
+| `0003_listing_address_resolved_via` | `listings.address_resolved_via` (`"llm"` or `"regex"`) |
+| `0004_description_translation_cache` | `description_translation_cache` (LLM translation cache) |
+| `0005_listing_contrada_candidates` | `listings.contrada_candidates` (`ARRAY(String)`, default `{}`) |
 
-Notable columns on `listings`: `contrada`, `contrada_confidence` (enum: certain/probable/uncertain/none), `is_active` (set to false when a listing disappears from the source), `raw_data` (full original JSON from the scraper).
+Key tables: `listings` (one row per external listing, upserted on `external_id + source`), `scraping_runs` (log of each ingestion cycle), `address_normalization_cache` / `description_translation_cache` (keyed by content hash, avoid re-calling the LLM for previously seen addresses/descriptions).
+
+Notable columns on `listings`: `contrada`, `contrada_confidence` (enum: certain/probable/uncertain/none), `contrada_candidates` (contested contrada names when ambiguous — see Contrada matching below), `address_resolved_via`, `is_active` (set to false when a listing disappears from the source), `raw_data` (full original JSON from the scraper).
 
 ---
 
