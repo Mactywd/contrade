@@ -309,7 +309,7 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 
 ### Task 4: Rinominare il compose prod attuale in staging
 
-Rinomina `docker-compose.prod.yml` → `docker-compose.staging.yml` (contenuti invariati) e aggiorna i riferimenti testuali che oggi indicano quel file come "prod".
+Rinomina `docker-compose.prod.yml` → `docker-compose.staging.yml` e aggiorna i riferimenti testuali che oggi indicano quel file come "prod". Nota: il build-context del servizio `backend` in questo file è già stato allineato (`context: .` / `dockerfile: backend/Dockerfile`) durante il fix del Task 2, perché il Dockerfile root-context lo richiede — non toccarlo oltre.
 
 **Files:**
 - Rename: `docker-compose.prod.yml` → `docker-compose.staging.yml`
