@@ -94,6 +94,7 @@ def normalize_immobiliare(raw: dict) -> dict | None:
     match = matcher.match(address_raw) if address_raw else None
     contrada = match.contrada if match else None
     confidence = match.confidence if match else "none"
+    contrada_candidates = match.candidates if match else []
 
     images = [i for i in (enhanced.get("photoUrls") or []) if i]
 
@@ -126,6 +127,7 @@ def normalize_immobiliare(raw: dict) -> dict | None:
         "civic_letter": civic_letter,
         "contrada": contrada,
         "contrada_confidence": confidence,
+        "contrada_candidates": contrada_candidates,
         "lat": enhanced.get("latitude"),
         "lng": enhanced.get("longitude"),
         "images": images[:10],
@@ -171,6 +173,7 @@ def normalize_idealista(raw: dict) -> dict | None:
     match = matcher.match(address_raw) if address_raw else None
     contrada = match.contrada if match else None
     confidence = match.confidence if match else "none"
+    contrada_candidates = match.candidates if match else []
 
     images_raw = (raw.get("multimedia") or {}).get("images") or []
     images = [img.get("url", "") for img in images_raw if isinstance(img, dict)]
@@ -200,6 +203,7 @@ def normalize_idealista(raw: dict) -> dict | None:
         "civic_letter": civic_letter,
         "contrada": contrada,
         "contrada_confidence": confidence,
+        "contrada_candidates": contrada_candidates,
         "lat": raw.get("latitude"),
         "lng": raw.get("longitude"),
         "images": images[:10],

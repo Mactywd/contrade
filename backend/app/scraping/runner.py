@@ -63,7 +63,8 @@ def _try_zone_match(address_raw: str, matcher) -> MatchResult | None:
         return None
     if len(found_contrade) == 1 and "__AMBIGUOUS__" not in found_contrade:
         return MatchResult(contrada=next(iter(found_contrade)), confidence="uncertain", terzo=terzo)
-    return MatchResult(contrada=None, confidence="uncertain", terzo=terzo)
+    contested = sorted(c for c in found_contrade if c != "__AMBIGUOUS__")
+    return MatchResult(contrada=None, confidence="uncertain", terzo=terzo, candidates=contested)
 
 
 def _build_title(property_type: str | None, rooms: int | None, size: int | None, location: str | None) -> str | None:
@@ -149,6 +150,7 @@ async def run_scraping(source: str) -> dict:
                     n["civic_letter"] = resolved["civic_letter"]
                     n["contrada"] = match.contrada
                     n["contrada_confidence"] = match.confidence
+                    n["contrada_candidates"] = match.candidates
                 else:
                     # LLM confidently found no real street (address hidden by
                     # the portal). Honor that rather than silently keeping
@@ -162,15 +164,17 @@ async def run_scraping(source: str) -> dict:
                     if zone_match:
                         n["contrada"] = zone_match.contrada
                         n["contrada_confidence"] = zone_match.confidence
+                        n["contrada_candidates"] = zone_match.candidates
                     else:
                         n["contrada"] = None
                         n["contrada_confidence"] = "none"
+                        n["contrada_candidates"] = []
                 n["address_resolved_via"] = "llm"
             else:
                 # LLM cache miss and the LLM couldn't resolve it either — kept
-                # normalize()'s regex-derived fields. Flagged so these can be
-                # found and retried once the LLM is available/unstuck, rather
-                # than only implicitly retrying on the next scrape.
+                # normalize()'s regex-derived fields, `contrada_candidates`
+                # included (set by normalizer.py in Step 3 above), so don't
+                # touch it here.
                 n["address_resolved_via"] = "regex"
 
             location = n["street_name"] or n["contrada"]
@@ -199,6 +203,7 @@ async def run_scraping(source: str) -> dict:
                             "civic_letter": normalized["civic_letter"],
                             "contrada": normalized["contrada"],
                             "contrada_confidence": normalized["contrada_confidence"],
+                            "contrada_candidates": normalized["contrada_candidates"],
                             "address_resolved_via": normalized["address_resolved_via"],
                         },
                         where=(Listing.external_id == normalized["external_id"]),
