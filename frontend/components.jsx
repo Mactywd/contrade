@@ -91,7 +91,9 @@ function ContradaBadge({ contrada, size = "sm", confidence = "certain" }) {
   return (
     <span className={cls} style={{ background: c.color, color: c.text }}>
       <span className="contrada-badge__dot" style={{ background: c.text, opacity: 0.55 }}></span>
-      <span className="contrada-badge__name">{c.name}</span>
+      <span className="contrada-badge__name">
+        {c.name}{confidence === 'uncertain' ? ' · Incerto' : ''}
+      </span>
       {confidence === 'uncertain' && (
         <span className="contrada-badge__warn" title="Zona di confine tra più contrade">
           <Icon.Warning width="11" height="11"/>
