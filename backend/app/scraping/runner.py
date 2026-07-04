@@ -43,7 +43,8 @@ def _try_zone_match(address_raw: str, matcher) -> MatchResult | None:
     text = re.sub(r",?\s*siena\s*$", "", address_raw.strip(), flags=re.IGNORECASE).strip()
     text = text.rstrip(",").strip()
 
-    found_contrade: set[str | None] = set()
+    found_contrade: set[str] = set()
+    unresolved_ambiguous = False
     terzo = None
     for segment in text.split(" - "):
         segment = segment.strip()
@@ -52,19 +53,25 @@ def _try_zone_match(address_raw: str, matcher) -> MatchResult | None:
         match = matcher.match_extracted(segment, None)
         if match.confidence == "none":
             continue
-        # None contrada with non-"none" confidence means the segment itself
-        # is ambiguous (e.g. a border/multi-contrada CSV entry) — represented
-        # with a sentinel so it still forces the overall result to "no single
-        # contrada", distinct from simply having found nothing at all.
-        found_contrade.add(match.contrada if match.contrada else "__AMBIGUOUS__")
+        if match.contrada:
+            found_contrade.add(match.contrada)
+        elif match.candidates:
+            # The segment itself is ambiguous between known contrade (e.g. a
+            # zone label matching multiple CSV rows) — keep those names
+            # instead of discarding them.
+            found_contrade.update(match.candidates)
+        else:
+            # Ambiguous with no derivable name (e.g. a border/"Confine" CSV
+            # entry) — still forces the overall result to "no single
+            # contrada", distinct from simply having found nothing at all.
+            unresolved_ambiguous = True
         terzo = terzo or match.terzo
 
-    if not found_contrade:
+    if not found_contrade and not unresolved_ambiguous:
         return None
-    if len(found_contrade) == 1 and "__AMBIGUOUS__" not in found_contrade:
+    if len(found_contrade) == 1 and not unresolved_ambiguous:
         return MatchResult(contrada=next(iter(found_contrade)), confidence="uncertain", terzo=terzo)
-    contested = sorted(c for c in found_contrade if c != "__AMBIGUOUS__")
-    return MatchResult(contrada=None, confidence="uncertain", terzo=terzo, candidates=contested)
+    return MatchResult(contrada=None, confidence="uncertain", terzo=terzo, candidates=sorted(found_contrade))
 
 
 def _build_title(property_type: str | None, rooms: int | None, size: int | None, location: str | None) -> str | None:
