@@ -18,12 +18,12 @@ backend/           FastAPI app (Python 3.12, async SQLAlchemy)
 data/              vie_contrade.csv — street→contrada mapping rules
 nginx/             Nginx config (reverse proxy + static file serving)
 docker-compose.yml       Local/dev stack: Postgres + backend + Nginx, Nginx port published on host
-docker-compose.prod.yml  Production stack: same services, routed via Traefik instead of a published port
+docker-compose.staging.yml  Staging stack (single machine): same services, routed via Traefik instead of a published port
 ```
 
 The entire stack runs via `docker-compose up`. Nginx proxies `/api/*` to the backend and serves the frontend directly.
 
-**`docker-compose.yml` and `docker-compose.prod.yml` are two separate, non-overlapping deployment targets** — one or the other runs depending on context, never both against the same Postgres volume. `nginx/nginx.conf` (listens on port 80 inside the container) is shared by both: the dev compose file remaps it to the host with `"3300:80"`; the prod compose file has no published port at all and instead relies on Traefik routing to container port 80 over the external `traefik-public` network (see Traefik labels in `docker-compose.prod.yml`). If these two ever drift out of sync (e.g. nginx's internal `listen` port changed without checking both compose files), the prod site 502s — this happened once (2026-07, commit `8aab226` changed `listen 80` → `listen 3000` for local dev without updating the Traefik label), fixed in `7fcde39`.
+**`docker-compose.yml` and `docker-compose.staging.yml` are two separate, non-overlapping deployment targets** — one or the other runs depending on context, never both against the same Postgres volume. `nginx/nginx.conf` (listens on port 80 inside the container) is shared by both: the dev compose file remaps it to the host with `"3300:80"`; the prod compose file has no published port at all and instead relies on Traefik routing to container port 80 over the external `traefik-public` network (see Traefik labels in `docker-compose.staging.yml`). If these two ever drift out of sync (e.g. nginx's internal `listen` port changed without checking both compose files), the prod site 502s — this happened once (2026-07, commit `8aab226` changed `listen 80` → `listen 3000` for local dev without updating the Traefik label), fixed in `7fcde39`.
 
 ---
 
