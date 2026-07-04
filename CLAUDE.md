@@ -17,8 +17,10 @@ backend/           FastAPI app (Python 3.12, async SQLAlchemy)
     scraping/      Data ingestion pipeline (runner, normalizer, apify_client, cli)
 data/              vie_contrade.csv — street→contrada mapping rules
 nginx/             Nginx config (reverse proxy + static file serving)
-docker-compose.yml       Local/dev stack: Postgres + backend + Nginx, Nginx port published on host
-docker-compose.staging.yml  Staging stack (single machine): same services, routed via Traefik instead of a published port
+docker-compose.yml            Dev stack: Postgres + backend + Nginx, Nginx port published on host
+docker-compose.staging.yml    Staging stack (single machine): same services, routed via Traefik
+docker-compose.prod.backend.yml   Prod backend machine: Postgres + backend (GHCR image) via Traefik
+docker-compose.prod.frontend.yml  Prod frontend machine: static React (GHCR image), runtime API_BASE_URL
 ```
 
 The entire stack runs via `docker-compose up`. Nginx proxies `/api/*` to the backend and serves the frontend directly.
@@ -80,39 +82,67 @@ There is no scheduler — scraping only runs when triggered:
 
 ---
 
-## Production deployment
+## Deployment: staging & production
 
-Production runs on host `gn1` (reachable via `ssh gn1`), in `sites/contrade` — a clone of this repo. **Always make changes here first, then deploy**: push from this repo, then on `gn1`: `git pull` and bring the stack up with the **prod** compose file explicitly:
+Tre target distinti, mai sovrapposti:
+
+| Target | File | Dove | Note |
+|---|---|---|---|
+| **dev** | `docker-compose.yml` | locale | postgres + backend + nginx (static + proxy `/api`), porta host `3300:80` |
+| **staging** | `docker-compose.staging.yml` | host `gn1` | all-in-one dietro Traefik su `contrade.goldenhourai.it` |
+| **prod backend** | `docker-compose.prod.backend.yml` | macchina backend | postgres + backend (immagine GHCR), Traefik su `api.contrade.goldenhourai.it` |
+| **prod frontend** | `docker-compose.prod.frontend.yml` | macchina frontend (altro team) | solo nginx static (immagine GHCR), `API_BASE_URL` verso l'API pubblica |
+
+**In produzione frontend e backend girano su due macchine separate.** Il browser scarica il frontend statico da una macchina e chiama l'API pubblica sull'altra (cross-origin → `CORS_ORIGINS` del backend deve includere l'origine del frontend). L'URL dell'API arriva al frontend via `config.js`, rigenerato all'avvio del container dall'env var `API_BASE_URL` (vuota = same-origin, usata in dev/staging).
+
+Le macchine prod **non clonano il repo**: ricevono solo il compose corrispondente + un `.env` e tirano l'immagine da GHCR.
+
+### Staging (gn1)
 
 ```bash
 ssh gn1
 cd sites/contrade
 git pull
-docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.staging.yml up -d --build
 ```
+Non usare mai `docker compose up` senza `-f` su gn1 (punta a `docker-compose.yml`, il file dev). Se il sito va in 502, controlla con quale compose sono partiti i container (`docker compose -f docker-compose.staging.yml ps`) prima di ipotizzare un bug applicativo. Il volume `postgres_data` sopravvive a `down`/recreate finché non passi `-v`.
 
-Never run plain `docker compose up` (no `-f`) on `gn1` — that targets `docker-compose.yml`, the local/dev file, which publishes a host port instead of going through Traefik and will not be reachable at the real domain (`contrade.goldenhourai.it`). If the site 502s, first check which compose file the running containers were actually started with (`docker compose -f docker-compose.prod.yml ps` vs plain `docker compose ps` — they're different projects/networks) before assuming an app-level bug.
-
-The named `postgres_data` volume persists across `down`/recreate as long as `-v` is never passed to `down`.
-
-### Migrating data from local to production
-
-Production has no scraping scheduled by default, so after a fresh deploy its DB is empty. To seed it from local data instead of running the Apify scraping pipeline there (no `APIFY_API_TOKEN` needed either way):
+### Pubblicare le immagini (da questo repo)
 
 ```bash
-# Local: dump the data tables (schema must already match — both run the same Alembic migrations)
+docker login ghcr.io            # una tantum (o GHCR_USER + GHCR_TOKEN)
+scripts/publish-images.sh       # tag = git short SHA, aggiorna anche :latest
+# oppure: scripts/publish-images.sh v1.2.0
+```
+
+### Deploy prod — backend
+
+Sulla macchina backend, con un `.env` (Postgres, `SECRET_KEY`, `CORS_ORIGINS` = origine frontend, eventuali `OPENROUTER_*`/`APIFY_*`) e `IMAGE_TAG`:
+```bash
+docker compose -f docker-compose.prod.backend.yml pull
+docker compose -f docker-compose.prod.backend.yml up -d
+```
+Le migration Alembic girano automaticamente all'avvio del backend. Traefik rotta `api.contrade.goldenhourai.it` direttamente su uvicorn (nessun Nginx sul backend).
+
+### Deploy prod — frontend (altro team)
+
+Consegnare al team che gestisce la macchina frontend: `docker-compose.prod.frontend.yml`, l'immagine GHCR e il valore di `API_BASE_URL`. Il compose pubblica di default una porta host (`FRONTEND_PORT`, def. 8080); reverse proxy e TLS sono a carico loro (blocco Traefik alternativo commentato nel file).
+
+### Seed dei dati in prod
+
+La procedura `pg_dump --data-only` resta valida verso la macchina backend prod (schema allineato via Alembic), usando `docker-compose.prod.backend.yml` al posto del vecchio file prod:
+```bash
+# Local: dump
 docker compose exec -T postgres pg_dump -U contrade -d contrade_casa \
   --data-only --disable-triggers \
   -t listings -t scraping_runs -t address_normalization_cache -t description_translation_cache \
   -F c -f /tmp/contrade_data.dump
 docker compose cp postgres:/tmp/contrade_data.dump ./contrade_data.dump
 
-# Transfer and restore into prod
-scp ./contrade_data.dump gn1:/tmp/contrade_data.dump
-ssh gn1 "cd sites/contrade && docker compose -f docker-compose.prod.yml cp /tmp/contrade_data.dump postgres:/tmp/contrade_data.dump && docker compose -f docker-compose.prod.yml exec -T postgres pg_restore -U contrade -d contrade_casa --data-only --disable-triggers /tmp/contrade_data.dump"
+# Restore sulla macchina backend prod
+scp ./contrade_data.dump <backend-host>:/tmp/contrade_data.dump
+ssh <backend-host> "cd <dir> && docker compose -f docker-compose.prod.backend.yml cp /tmp/contrade_data.dump postgres:/tmp/contrade_data.dump && docker compose -f docker-compose.prod.backend.yml exec -T postgres pg_restore -U contrade -d contrade_casa --data-only --disable-triggers /tmp/contrade_data.dump"
 ```
-
-`--data-only` requires the target tables to already exist with matching schema (true here since both environments run `alembic upgrade head` on the same migration history) — don't use this approach if the two environments' schemas have diverged.
 
 ---
 
