@@ -38,11 +38,23 @@ async def list_contrade(
         .where(Listing.is_active.is_(True))
         .where(Listing.contrada.isnot(None))
     )
+    candidate_name = func.unnest(Listing.contrada_candidates).label("candidate_name")
+    candidate_stmt = (
+        select(candidate_name, func.count(Listing.id).label("count"))
+        .where(Listing.is_active.is_(True))
+    )
     if tipo in ("vendita", "affitto"):
         stmt = stmt.where(Listing.listing_type == tipo)
+        candidate_stmt = candidate_stmt.where(Listing.listing_type == tipo)
     stmt = stmt.group_by(Listing.contrada)
+    candidate_stmt = candidate_stmt.group_by(candidate_name)
+
     counts_result = await db.execute(stmt)
-    counts = {row.contrada: row.count for row in counts_result}
+    counts: dict[str, int] = {row.contrada: row.count for row in counts_result}
+
+    candidate_counts_result = await db.execute(candidate_stmt)
+    for row in candidate_counts_result:
+        counts[row.candidate_name] = counts.get(row.candidate_name, 0) + row.count
 
     return [
         {"name": name, "terzo": terzo, "count": counts.get(name, 0)}
