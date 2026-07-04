@@ -1,0 +1,37 @@
+services:
+  frontend:
+    image: ghcr.io/goldenhourai/contrade-frontend:${IMAGE_TAG:-latest}
+    environment:
+      # URL pubblico dell'API backend (macchina separata). Cross-origin: il
+      # backend deve avere questa origine in CORS_ORIGINS.
+      API_BASE_URL: ${API_BASE_URL:-https://api.contrade.goldenhourai.it/api/v1}
+    restart: unless-stopped
+    # Default portabile: pubblica una porta host. Il team che gestisce la
+    # macchina frontend può mettere davanti il proprio reverse proxy / TLS.
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+
+    # --- ALTERNATIVA: Traefik sulla macchina frontend (da coordinare) ---
+    # Se la macchina ha un Traefik con rete esterna `traefik-public`,
+    # rimuovere il blocco `ports` sopra e scommentare quanto segue:
+    #
+    # networks:
+    #   - traefik-public
+    # labels:
+    #   - "traefik.enable=true"
+    #   - "traefik.docker.network=traefik-public"
+    #   - "traefik.http.routers.contrade-fe.rule=Host(`contrade.goldenhourai.it`)"
+    #   - "traefik.http.routers.contrade-fe.entrypoints=websecure"
+    #   - "traefik.http.routers.contrade-fe.tls.certresolver=letsencrypt"
+    #   - "traefik.http.routers.contrade-fe.service=contrade-fe"
+    #   - "traefik.http.services.contrade-fe.loadbalancer.server.port=80"
+    #   - "traefik.http.routers.contrade-fe-http.rule=Host(`contrade.goldenhourai.it`)"
+    #   - "traefik.http.routers.contrade-fe-http.entrypoints=web"
+    #   - "traefik.http.routers.contrade-fe-http.middlewares=redirect-to-https"
+    #   - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+    #   - "traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true"
+
+# Scommentare insieme al blocco Traefik sopra:
+# networks:
+#   traefik-public:
+#     external: true
