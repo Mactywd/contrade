@@ -507,8 +507,17 @@ function DetailPage({ id }) {
               }}>
                 <Icon.Warning width="18" height="18" style={{ marginTop: 1, flexShrink: 0 }}/>
                 <div>
-                  <b>Zona di confine</b> tra più contrade. L'attribuzione è basata sull'indirizzo
-                  ma potrebbe non essere precisa.
+                  {listing.contrada_candidates && listing.contrada_candidates.length >= 2 ? (
+                    <>
+                      <b>Zona di confine</b> tra {listing.contrada_candidates.join(' e ')}.
+                      L'attribuzione è basata sull'indirizzo ma potrebbe non essere precisa.
+                    </>
+                  ) : (
+                    <>
+                      <b>Zona di confine</b> tra più contrade. L'attribuzione è basata sull'indirizzo
+                      ma potrebbe non essere precisa.
+                    </>
+                  )}
                 </div>
               </div>
             )}
