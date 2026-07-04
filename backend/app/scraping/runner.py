@@ -1,24 +1,100 @@
 """
 Orchestrates a full scraping run for one source:
-  1. Fetch raw items (placeholder data for now)
+  1. Fetch raw items via Apify
   2. Normalize raw items
   3. Upsert into DB
   4. Deactivate stale listings
 """
 
 import logging
+import re
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import update
+from sqlalchemy import literal_column, update
 from sqlalchemy.dialects.postgresql import insert
 
 from app.db.database import AsyncSessionLocal
 from app.db.models import Listing, ScrapingRun
+from app.matching.address_resolver import resolve_addresses
+from app.matching.contrada_matcher import MatchResult, get_matcher
+from app.matching.description_translator import translate_descriptions
+from app.scraping.apify_client import ACTOR_IDEALISTA, ACTOR_IMMOBILIARE, get_apify_client
 from app.scraping.normalizer import NORMALIZERS
-from app.scraping.placeholder import get_placeholder_items
 
 logger = logging.getLogger(__name__)
+
+_ACTOR_MAP = {"immobiliare": ACTOR_IMMOBILIARE, "idealista": ACTOR_IDEALISTA}
+
+def _try_zone_match(address_raw: str, matcher) -> MatchResult | None:
+    """
+    When the LLM confidently finds no real street (address hidden by the
+    portal, only a district/zone label remains, e.g. "Duprè - Piazza del
+    Mercato, Siena"), try matching each hyphen-separated zone-label segment
+    against the CSV directly — idealista's zone labels are sometimes
+    themselves real CSV place names (e.g. "Piazza del Mercato").
+
+    A zone label is a landmark hint, not a confirmed street+civic address,
+    so a match here is capped at "uncertain" even when a single segment
+    would otherwise resolve "certain" on its own — and if segments disagree
+    (or a segment is itself split across contrade, e.g. Piazza del Mercato
+    between Onda/Torre), no specific contrada is assigned at all.
+    """
+    text = re.sub(r",?\s*siena\s*$", "", address_raw.strip(), flags=re.IGNORECASE).strip()
+    text = text.rstrip(",").strip()
+
+    found_contrade: set[str | None] = set()
+    terzo = None
+    for segment in text.split(" - "):
+        segment = segment.strip()
+        if not segment:
+            continue
+        match = matcher.match_extracted(segment, None)
+        if match.confidence == "none":
+            continue
+        # None contrada with non-"none" confidence means the segment itself
+        # is ambiguous (e.g. a border/multi-contrada CSV entry) — represented
+        # with a sentinel so it still forces the overall result to "no single
+        # contrada", distinct from simply having found nothing at all.
+        found_contrade.add(match.contrada if match.contrada else "__AMBIGUOUS__")
+        terzo = terzo or match.terzo
+
+    if not found_contrade:
+        return None
+    if len(found_contrade) == 1 and "__AMBIGUOUS__" not in found_contrade:
+        return MatchResult(contrada=next(iter(found_contrade)), confidence="uncertain", terzo=terzo)
+    return MatchResult(contrada=None, confidence="uncertain", terzo=terzo)
+
+
+def _build_title(property_type: str | None, rooms: int | None, size: int | None, location: str | None) -> str | None:
+    parts = [property_type or "Immobile"]
+    if rooms:
+        parts.append(f"{rooms} local{'e' if rooms == 1 else 'i'}")
+    if size:
+        parts.append(f"{size} m²")
+    title = ", ".join(parts)
+    if location:
+        title = f"{title} — {location}"
+    return title
+
+
+_ACTOR_INPUT = {
+    "immobiliare": {
+        "startUrls": [
+            "https://www.immobiliare.it/vendita-case/siena/centro-storico/",
+            "https://www.immobiliare.it/affitto-case/siena/centro-storico/",
+        ],
+        "maxItems": 500,
+        "includeAgencyDetails": False,
+    },
+    "idealista": {
+        "Property_urls": [
+            {"url": "https://www.idealista.it/vendita-case/siena/centro-storico/"},
+            {"url": "https://www.idealista.it/affitto-case/siena/centro-storico/"},
+        ],
+        "desiredResults": 400,
+    },
+}
 
 
 async def run_scraping(source: str) -> dict:
@@ -35,23 +111,81 @@ async def run_scraping(source: str) -> dict:
         run_id_db = run.id
 
     try:
-        raw_items = get_placeholder_items(source)
+        client = get_apify_client()
+        raw_items = await client.scrape(_ACTOR_MAP[source], _ACTOR_INPUT[source])
         listings_found = len(raw_items)
         new_count = 0
         updated_count = 0
 
-        async with AsyncSessionLocal() as db:
-            for raw in raw_items:
-                normalized = normalize(raw)
-                if not normalized:
-                    continue
+        normalized_items = [n for raw in raw_items if (n := normalize(raw)) is not None]
 
+        async with AsyncSessionLocal() as db:
+            address_map = await resolve_addresses(
+                db, [n["address_raw"] for n in normalized_items if n.get("address_raw")]
+            )
+            await db.commit()
+
+        async with AsyncSessionLocal() as db:
+            translation_map = await translate_descriptions(
+                db, [n["description"] for n in normalized_items if n.get("description")]
+            )
+            await db.commit()
+
+        for n in normalized_items:
+            description = n.get("description")
+            if description:
+                translated = translation_map.get(description.strip())
+                if translated is not None:
+                    n["description"] = translated
+
+        matcher = get_matcher()
+        for n in normalized_items:
+            resolved = address_map.get(n.get("address_raw"))
+            if resolved is not None:
+                if resolved["street_name"] or resolved["civic_number"] is not None:
+                    match = matcher.match_extracted(resolved["street_name"], resolved["civic_number"])
+                    n["street_name"] = resolved["street_name"]
+                    n["civic_number"] = resolved["civic_number"]
+                    n["civic_letter"] = resolved["civic_letter"]
+                    n["contrada"] = match.contrada
+                    n["contrada_confidence"] = match.confidence
+                else:
+                    # LLM confidently found no real street (address hidden by
+                    # the portal). Honor that rather than silently keeping
+                    # normalize()'s regex-derived guess — but first try
+                    # matching the raw zone/district label itself against
+                    # the CSV, since it's sometimes a real place name.
+                    n["street_name"] = None
+                    n["civic_number"] = None
+                    n["civic_letter"] = None
+                    zone_match = _try_zone_match(n.get("address_raw") or "", matcher)
+                    if zone_match:
+                        n["contrada"] = zone_match.contrada
+                        n["contrada_confidence"] = zone_match.confidence
+                    else:
+                        n["contrada"] = None
+                        n["contrada_confidence"] = "none"
+                n["address_resolved_via"] = "llm"
+            else:
+                # LLM cache miss and the LLM couldn't resolve it either — kept
+                # normalize()'s regex-derived fields. Flagged so these can be
+                # found and retried once the LLM is available/unstuck, rather
+                # than only implicitly retrying on the next scrape.
+                n["address_resolved_via"] = "regex"
+
+            location = n["street_name"] or n["contrada"]
+            n["title"] = _build_title(n.get("title"), n.get("rooms"), n.get("size"), location)
+
+        async with AsyncSessionLocal() as db:
+            for normalized in normalized_items:
                 stmt = (
                     insert(Listing)
                     .values(id=uuid.uuid4(), **normalized)
                     .on_conflict_do_update(
                         constraint="uq_listing_external_source",
                         set_={
+                            "title": normalized["title"],
+                            "description": normalized["description"],
                             "price": normalized["price"],
                             "price_per_sqm": normalized["price_per_sqm"],
                             "is_active": True,
@@ -59,14 +193,24 @@ async def run_scraping(source: str) -> dict:
                             "updated_at": normalized["scraped_at"],
                             "images": normalized["images"],
                             "raw_data": normalized["raw_data"],
+                            "address_raw": normalized["address_raw"],
+                            "street_name": normalized["street_name"],
+                            "civic_number": normalized["civic_number"],
+                            "civic_letter": normalized["civic_letter"],
+                            "contrada": normalized["contrada"],
+                            "contrada_confidence": normalized["contrada_confidence"],
+                            "address_resolved_via": normalized["address_resolved_via"],
                         },
                         where=(Listing.external_id == normalized["external_id"]),
                     )
-                    .returning(Listing.first_seen_at)
+                    # xmax = 0 on the returned row means it was just inserted, not
+                    # updated (first_seen_at can't be used: its server_default
+                    # fires on insert too, so it's never NULL to distinguish on).
+                    .returning(literal_column("(xmax = 0)").label("inserted"))
                 )
                 result = await db.execute(stmt)
                 row = result.fetchone()
-                if row and row[0] is None:
+                if row and row[0]:
                     new_count += 1
                 else:
                     updated_count += 1

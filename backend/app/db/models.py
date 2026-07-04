@@ -49,6 +49,7 @@ class Listing(Base):
 
     contrada: Mapped[str | None] = mapped_column(String(100))
     contrada_confidence: Mapped[str] = mapped_column(ContradaConfidence, default="none")
+    address_resolved_via: Mapped[str | None] = mapped_column(String(10))
     contrada_candidates: Mapped[list[str]] = mapped_column(
         ARRAY(String), nullable=False, default=list, server_default="{}"
     )
@@ -71,6 +72,42 @@ class Listing(Base):
         Index("idx_listings_type", "listing_type", postgresql_where="is_active = TRUE"),
         Index("idx_listings_price", "price", postgresql_where="is_active = TRUE"),
         Index("idx_listings_active", "is_active"),
+    )
+
+
+class AddressNormalizationCache(Base):
+    __tablename__ = "address_normalization_cache"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    address_raw: Mapped[str] = mapped_column(Text, nullable=False)
+    address_raw_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+
+    street_name: Mapped[str | None] = mapped_column(String(255))
+    civic_number: Mapped[int | None] = mapped_column(Integer)
+    civic_letter: Mapped[str | None] = mapped_column(String(1))
+
+    source_model: Mapped[str | None] = mapped_column(String(100))
+    resolved: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("address_raw_hash", name="uq_address_normalization_cache_hash"),
+    )
+
+
+class DescriptionTranslationCache(Base):
+    __tablename__ = "description_translation_cache"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    text_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    original_text: Mapped[str] = mapped_column(Text, nullable=False)
+    translated_text: Mapped[str] = mapped_column(Text, nullable=False)
+
+    source_model: Mapped[str | None] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("text_hash", name="uq_description_translation_cache_hash"),
     )
 
 

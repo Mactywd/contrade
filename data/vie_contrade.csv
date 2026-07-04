@@ -1,139 +1,320 @@
 Nome Corretto della Via/Piazza/Vicolo,Tipologia,Civici / Lato,Contrada,Terzo,"Note (confini, ambiguità, prossimità mura)"
-Casato di Sotto,Via,tutti,Aquila,Terzo di Città,Asse portante dell'Aquila; dal Campo fino a Costa Larga; denominazione toponomastica del rione
-Casato di Sopra,Via,tutti,Aquila,Terzo di Città,Continuazione di Casato di Sotto verso il Duomo; interamente Aquila
-Costa Larga,Costa,tutti,Aquila,Terzo di Città,Congiunge Casato di Sotto con Via delle Campane; zona Aquila
-Via di Monna Agnese,Via,tutti,Aquila,Terzo di Città,Tratto zona Piazza del Duomo; Aquila
-Piazza del Duomo,Piazza,—,Aquila,Terzo di Città,Quasi interamente Aquila; Duomo e Arcivescovado esclusi (territorio neutro/chiesa)
-Via del Capitano,Via,tutti,Aquila,Terzo di Città,Connette Piazza del Campo con Piazza del Duomo; interamente Aquila
-Chiasso del Bargello,Chiasso,1–10,Aquila,Terzo di Città,Tratto inferiore: Aquila (civici 1–10); tratto superiore civici 11+ in Oca
-Piazza Jacopo della Quercia,Piazza,—,Aquila,Terzo di Città,Piazza laterale al Duomo; Aquila
-Vicolo dei Percennesi,Vicolo,tutti,Aquila,Terzo di Città,Vicolo interno Aquila
-Vicolo di Tone,Vicolo,tutti,Aquila,Terzo di Città,Interno Aquila
-Vicolo del Verchione,Vicolo,tutti,Aquila,Terzo di Città,Interno Aquila
-Via del Poggio,Via,tutti,Aquila,Terzo di Città,Zona Aquila vicino Piazza del Duomo
-Via di Città,Via,da Campane a Quattro Cantoni: lato sx salendo,Aquila,Terzo di Città,Complessa: tratto tra Quattro Cantoni e Croce del Travaglio: Oca (lato Fontebranda); Aquila (lato opposto). Verificare sempre per civico e lato
-Via San Pietro,Via,tratto sup.,Aquila,Terzo di Città,Tratto superiore verso Piazza Postierla: Aquila; tratto inferiore verso Accademia: confine Chiocciola/Tartuca
-Piazza Postierla,Piazza,—,Confine (più contrade),Terzo di Città,"Nota come Quattro Cantoni; crocevia tra Aquila, Chiocciola, Onda, Pantera"
-Via delle Campane,Via,tutti,Aquila,Terzo di Città,Breve via tra Via di Città e Piazza del Duomo; Aquila
-Via del Castoro,Via,tutti,Aquila,Terzo di Città,Piccola via Aquila
-Piazza San Giovanni,Piazza,—,Aquila,Terzo di Città,Affianca il Battistero; Aquila
-Via dei Fusari,Via,tutti,Aquila,Terzo di Città,Vicino Piazza del Duomo; Aquila
-Via San Marco,Via,tutti,Chiocciola,Terzo di Città,Asse principale Chiocciola; dal Carmine a Porta San Marco
-Via delle Murella,Via,tutti,Confine (più contrade),Terzo di Città,Confine storico Chiocciola/Tartuca; oggetto di disputa legale; verificare per civico e lato
-Vicolo di Sant'Agata,Vicolo,tutti,Chiocciola,Terzo di Città,Interno Chiocciola
-Via Tommaso Pendola,Via,tutti,Chiocciola,Terzo di Città,Ex via di Porta Giustizia; zona Chiocciola vicino Porta San Marco
-Piazza del Gallo,Piazza,—,Chiocciola,Terzo di Città,Piazza interna Chiocciola
-Vicolo del Saltarello,Vicolo,tutti,Confine (più contrade),Terzo di Città,Ex Vicolo di S. Rocchino; confine controverso Chiocciola-Tartuca
-Via del Costone,Via,tutti,Chiocciola,Terzo di Città,Zona Chiocciola verso Porta San Marco
-Via delle Monache,Via,tutti,Chiocciola,Terzo di Città,Zona convento; Chiocciola
-Costa di San Quirico,Costa,tutti,Chiocciola,Terzo di Città,Chiocciola; Costarelle verso San Quirico
-Via San Giuseppe,Via,tutti,Onda,Terzo di Città,Asse principale Onda; sede contrada al n. 111
-Via Giovanni Duprè,Via,tutti,Onda,Terzo di Città,Zona Onda; intitolata allo scultore senese
-Vicolo delle Carrozze,Vicolo,tutti,Onda,Terzo di Città,Interno Onda
-Vicolo della Trombetta,Vicolo,tutti,Onda,Terzo di Città,Vicolo Onda
-Via delle Lombarde,Via,tutti,Onda,Terzo di Città,Zona Onda; vicino Via San Giuseppe
-Piazza del Mercato,Piazza,—,Confine (più contrade),Terzo di Città,"Confine Onda, Pantera, Selva; storico mercato cittadino"
-Via Stalloreggi,Via,tutti,Pantera,Terzo di Città,Denominazione toponomastica rione Pantera; asse principale
-Vicolo di Stalloreggi,Vicolo,tutti,Pantera,Terzo di Città,Vicolo interno Pantera
-Via delle Sperandie,Via,tratto mura/Nicchio,Confine (più contrade),Terzo di Città/San Martino,Tratto verso le mura: Nicchio; tratto verso centro: Chiocciola/Pantera. Verificare per civico e tratto
-Piazzetta della Selva,Piazzetta,—,Selva,Terzo di Città,Cuore della Selva; sede contrada al n. 4
-Via delle Cerchie,Via,tutti,Selva,Terzo di Città,Confine Selva-Pantera; prevalentemente Selva
-Vicolo dei Logi,Vicolo,tutti,Selva,Terzo di Città,Interno Selva
-Via di Salicotto,Via,pari,Selva,Terzo di Città/San Martino,Lato PARI: Selva. Lato DISPARI: Torre. Chiave per il matching automatico
-Via di Castelvecchio,Via,tutti,Tartuca,Terzo di Città,Denominazione toponomastica Tartuca; zona convento Castelvecchio
-Via dei Servi,Via,tutti,Tartuca,Terzo di Città,Asse Tartuca; zona sud-ovest del centro
-Via dei Maestri,Via,tutti,Confine (più contrade),Terzo di Città,Confine Tartuca-Chiocciola; storicamente contestato
-Piazza Sant'Agostino,Piazza,—,Tartuca,Terzo di Città,Grande piazza; Tartuca; chiesa di Sant'Agostino
-Via di Porta Tufi,Via,tutti,Tartuca,Terzo di Città,Conduce a Porta Tufi; Tartuca; prossima alle mura
-Via dell'Ellera,Via,tutti,Tartuca,Terzo di Città,Zona Tartuca; area periferica verso le mura (~300m)
-Via Pian dei Mantellini,Via,tutti,Tartuca,Terzo di Città,Zona Tartuca; vicino alle mura; ~300m da Porta San Marco
-Piazza Manetti,Piazza,—,Tartuca,Terzo di Città,Piccola piazza Tartuca
-Via Roma,Via,1–60 (tratto sup.),Tartuca,Terzo di Città,Tratto superiore: Tartuca; tratto inferiore: Valdimontone. Arteria principale fuori/dentro mura
-Via Cecco Angiolieri,Via,tutti,Civetta,Terzo di San Martino,Principale arteria Civetta; intitolata al poeta senese medievale
-Via dei Pittori,Via,tutti,Civetta,Terzo di San Martino,Zona Civetta; confine con Oca verso Fontebranda
-Vicolo della Sirena,Vicolo,tutti,Civetta,Terzo di San Martino,Interno Civetta
-Costarella dei Barbieri,Costarella,tratto sup.,Civetta,Terzo di San Martino,Tratto superiore: Civetta; tratto inferiore: Oca. Verificare per civico
-Piazza Tolomei,Piazza,—,Confine (più contrade),Terzo di San Martino/Camollia,"Confine tra Civetta, Bruco, Leocorno; Palazzo Tolomei; punto commerciale storico"
-Via Banchi di Sotto,Via,tutti,Leocorno,Terzo di San Martino,Asse principale Terzo di San Martino; prevalentemente Leocorno; tratto basso verso Campo: confine Torre
-Costarella di Santa Caterina,Costarella,tutti,Leocorno,Terzo di San Martino,Zona Leocorno
-Via del Rialto,Via,tutti,Leocorno,Terzo di San Martino,Zona Leocorno; tratto alto verso Bruco (verificare confine esatto)
-Vicolo del Luparello,Vicolo,tutti,Leocorno,Terzo di San Martino,Vicolo interno Leocorno
-Via dei Pispini,Via,tratto alto (1–50),Selva,Terzo di Città,Tratto alto verso centro: Selva; tratto medio: Nicchio/Torre; tratto basso verso porta: Nicchio
-Via dei Pispini,Via,tratto basso (51–fine),Nicchio,Terzo di San Martino,Tratto inferiore verso Porta Pispini: Nicchio. Nota: questa via cambia contrada lungo il percorso
-Piazza dei Pispini,Piazza,—,Nicchio,Terzo di San Martino,Davanti a Porta Pispini; Nicchio
-Via di Fieravecchia,Via,tutti,Nicchio,Terzo di San Martino,Zona Nicchio verso periferia est
-Via dei Tufi,Via,tutti,Confine (più contrade),Terzo di Città/San Martino,Zona tra Nicchio e Tartuca vicino Porta Tufi; verificare per civico
-Via di Salicotto,Via,dispari,Torre,Terzo di San Martino,Lato DISPARI: Torre. Lato PARI: Selva. Chiave per matching automatico
-Via dei Baroncelli,Via,tutti,Torre,Terzo di San Martino,Zona Torre
-Via di San Martino,Via,tutti,Torre,Terzo di San Martino,"Arteria del Terzo; Torre nella parte bassa, confine con Valdimontone verso Porta Romana"
-Vicolo della Torre,Vicolo,tutti,Torre,Terzo di San Martino,Interno Torre
-Vicolo degli Orti,Vicolo,tutti,Torre,Terzo di San Martino,Interno Torre
-Via del Porrione,Via,1–30 (tratto alto),Onda,Terzo di Città,Tratto alto: Onda; tratto basso (civici oltre 30): Torre. Verificare per civico
-Via del Porrione,Via,31–fine (tratto basso),Torre,Terzo di San Martino,Tratto basso verso Porta Romana: Torre. Tratto alto: Onda
-Via di Valdimontone,Via,tutti,Valdimontone,Terzo di San Martino,Asse principale Valdimontone; zona sud-est
-Via del Romitorio,Via,tutti,Valdimontone,Terzo di San Martino,Zona Valdimontone
-Vicolo della Malcontenta,Vicolo,tutti,Valdimontone,Terzo di San Martino,Interno Valdimontone
-Via di Porta Romana,Via,tutti,Valdimontone,Terzo di San Martino,Zona Valdimontone verso Porta Romana; prossima alle mura
-Via Roma,Via,61–fine (tratto inf.),Valdimontone,Terzo di San Martino,Tratto inferiore verso Porta Romana: Valdimontone. Tratto superiore: Tartuca
-Via Santa Caterina,Via,tutti,Oca,Terzo di Camollia,Asse principale Oca; Santa Caterina da Siena nacque in questa contrada
-Via della Galluzza,Via,tutti,Oca,Terzo di Camollia,Caratteristica viuzca medievale; Oca
-Via delle Terme,Via,tutti,Oca,Terzo di Camollia,Zona Oca; anche nota storicamente come Via dei Termini
-Costa di Sant'Antonio,Costa,tutti,Oca,Terzo di Camollia,Conduce a Fontebranda; Oca
-Vicolo del Tiratoio,Vicolo,tutti,Oca,Terzo di Camollia,Interno Oca; zona artigianato laniero storico
-Vicolo del Forcone,Vicolo,tutti,Oca,Terzo di Camollia,Interno Oca
-Vicolo della Macina,Vicolo,tutti,Oca,Terzo di Camollia,Interno Oca; zona lavorazione della lana
-Piazza dell'Indipendenza,Piazza,—,Oca,Terzo di Camollia,Piazza Oca; zona nord-ovest del centro storico
-Via di Diacceto,Via,tutti,Oca,Terzo di Camollia,Zona Oca
-Via dei Pellegrini,Via,tratto sup.,Oca,Terzo di Camollia,Tratto superiore: Oca; tratto inferiore: Pantera. Verificare per civico
-Via di Fontebranda,Via,1–41,Oca,Terzo di Camollia,Prima parte in Oca; la celebre fonte medievale è in questa contrada
-Vicolo del Maglio,Vicolo,tutti,Oca,Terzo di Camollia,Interno Oca; zona artigiana storica
-Chiasso del Bargello,Chiasso,11–fine,Oca,Terzo di Camollia,Tratto superiore verso Oca; civici 11+. Tratto inferiore (1–10): Aquila
-Costarella dei Barbieri,Costarella,tratto inf.,Oca,Terzo di Camollia,Tratto inferiore: Oca. Tratto superiore: Civetta
-Via della Sapienza,Via,tutti,Bruco,Terzo di Camollia,Zona Bruco; conduce all'Università degli Studi di Siena
-Vicolo del Bruco,Vicolo,tutti,Bruco,Terzo di Camollia,Interno Bruco
-Via del Comune,Via,tutti,Confine (più contrade),Terzo di Camollia/Città,Tratto condiviso Pantera-Selva-Bruco; verificare per civico e tratto
-Via dei Rossi,Via,tutti,Confine (più contrade),Terzo di Camollia,Alta: Bruco; media-bassa: Leocorno; confine storicamente non triviale. Verificare tratto per scraping
-Piazza Jacopo Matteotti,Piazza,—,Drago,Terzo di Camollia,Cuore del Drago; spesso indicata come Piazza Matteotti
-Via di Camollia,Via,1–50 (tratto basso),Drago,Terzo di Camollia,Tratto basso: Drago; tratto medio: Giraffa; tratto alto (verso porta): Istrice. Verificare per civico
-Via dei Montanini,Via,1–50 (tratto basso),Drago,Terzo di Camollia,Tratto basso: Drago; tratto medio: Giraffa (51–100); tratto alto: Lupa (101+). Verificare SEMPRE
-Vicolo del Drago,Vicolo,tutti,Drago,Terzo di Camollia,Interno Drago
-Via Banchi di Sopra,Via,tutti,Confine (più contrade),Terzo di Camollia,Asse principale Terzo di Camollia; Giraffa/Drago/Istrice a seconda del tratto e lato. Verificare per civico
-Piazza Salimbeni,Piazza,—,Confine (più contrade),Terzo di Camollia,"Confine Giraffa, Lupa, Istrice; sede Monte dei Paschi di Siena"
-Via dei Montanini,Via,51–100 (tratto medio),Giraffa,Terzo di Camollia,Tratto medio: Giraffa. Tratto basso (1–50): Drago. Tratto alto (101+): Lupa
-Via di Camollia,Via,51–110 (tratto medio),Giraffa,Terzo di Camollia,Tratto medio: Giraffa. Tratto basso: Drago. Tratto alto: Istrice
-Piazza del Sale,Piazza,—,Istrice,Terzo di Camollia,Zona Istrice; confine con Lupa; importante nodo storico-commerciale
-Via dei Garibaldini,Via,tutti,Confine (più contrade),Terzo di Camollia,Confine Istrice-Lupa; verificare per lato
-Via di Camollia,Via,111–fine (tratto alto),Istrice,Terzo di Camollia,Tratto alto verso Porta Camollia: Istrice. Tratto medio: Giraffa. Tratto basso: Drago
-Via dei Montanini,Via,101–fine (tratto alto),Lupa,Terzo di Camollia,Tratto alto: Lupa. Tratto medio (51–100): Giraffa. Tratto basso (1–50): Drago
-Via Vallerozzi,Via,tutti,Lupa,Terzo di Camollia,Asse principale Lupa; sede Oratorio di San Rocco; confina con Bruco a Porta Ovile
-Costa Vallerozzi,Costa,tutti,Lupa,Terzo di Camollia,Zona Lupa
-Via della Stufa Secca,Via,tutti,Lupa,Terzo di Camollia,Interno Lupa
-Piazza dell'Abbadia,Piazza,—,Lupa,Terzo di Camollia,Zona Lupa; confine con Bruco e Drago
-Via di Fontenova,Via,tutti,Lupa,Terzo di Camollia,Zona Lupa; antica fontana; Borgo Franco del Lavatojo
-Piazza del Campo,Piazza,—,Confine (più contrade),Tutti i Terzi,"La piazza stessa è territorio neutro/condiviso; le vie che vi sboccano appartengono alle rispettive contrade: Aquila (Casato), Torre, Valdimontone, Leocorno, Civetta, Onda"
-Croce del Travaglio,Incrocio,—,Confine (più contrade),Tutti i Terzi,"Punto di incrocio tra Via Banchi di Sopra, Banchi di Sotto e Via di Città; confine di più contrade"
-Piazza Provenzano Salvani,Piazza,—,Leocorno,Terzo di San Martino,Piazza zona Leocorno; chiesa di Provenzano
-Piazza Gramsci,Piazza,—,Istrice,Terzo di Camollia,Terminale linee bus in centro; zona Istrice; fuori dalle mura nord
-Porta San Marco,Porta/Mura,—,Chiocciola,Terzo di Città,Porta storica; separazione centro storico da fuori mura ovest
-Porta Tufi,Porta/Mura,—,Tartuca,Terzo di Città,Porta storica a sud-ovest; separazione Tartuca da Extra Moenia
-Porta Romana,Porta/Mura,—,Valdimontone,Terzo di San Martino,Porta storica a sud; Valdimontone
-Porta Pispini,Porta/Mura,—,Nicchio,Terzo di San Martino,Porta storica a est; Nicchio
-Porta Ovile,Porta/Mura,—,Lupa,Terzo di Camollia,Porta storica a nord-est; Lupa-Bruco
-Porta Camollia,Porta/Mura,—,Istrice,Terzo di Camollia,Porta principale a nord; Istrice; storico accesso da Firenze
-Porta Fontebranda,Porta/Mura,—,Oca,Terzo di Camollia,Porta a nord-ovest; Oca; da non confondere con la Fonte
-Viale Vittorio Emanuele II,Viale,tutti,Fuori le Mura / Extra Moenia,Extra Moenia,Principale arteria fuori Porta Camollia; sede agenzie immobiliari; ~200–400m dalle mura; assegnare a Istrice/Oca per proximity
-Strada Massetana Romana,Strada,tutti,Fuori le Mura / Extra Moenia,Extra Moenia,Est di Siena; fuori mura; sede Gabetti; ~300–500m dalle mura; proximity: Nicchio/Torre
-Via del Paradiso,Via,tutti,Fuori le Mura / Extra Moenia,Extra Moenia,Fuori Porta Romana; proximity: Valdimontone
-Via della Trento e Trieste,Via,tutti,Fuori le Mura / Extra Moenia,Extra Moenia,Fuori Porta Camollia; asse urbano nord; proximity: Istrice
-Viale Bracci,Viale,tutti,Fuori le Mura / Extra Moenia,Extra Moenia,Fuori Porta Romana; proximity: Valdimontone
-Via Baldassarre Peruzzi,Via,tutti,Fuori le Mura / Extra Moenia,Extra Moenia,Zona residenziale fuori mura est; sede Professionecasa; ~400m dalle mura; proximity: Nicchio
-Via Simone Martini,Via,tutti,Fuori le Mura / Extra Moenia,Extra Moenia,Fuori mura nord-ovest; proximity: Oca
-Viale Mazzini,Viale,tutti,Fuori le Mura / Extra Moenia,Extra Moenia,Fuori mura nord; zona universitaria; proximity: Istrice/Drago
-Via Garibaldi,Via,tutti,Fuori le Mura / Extra Moenia,Extra Moenia,Tratto fuori mura nord; prossimo Porta Ovile; ~200–400m; proximity: Lupa
-Via Luigi Cadorna,Via,tutti,Fuori le Mura / Extra Moenia,Extra Moenia,Fuori mura est; residenziale; proximity: Torre
-Via Carlos Pisacane,Via,tutti,Fuori le Mura / Extra Moenia,Extra Moenia,Sede Igea Immobiliare; residenziale fuori mura est; ~300–500m; proximity: Nicchio
-Strada di Certosa,Strada,tutti,Fuori le Mura / Extra Moenia,Extra Moenia,Fuori mura ovest verso la Certosa; ~500m da Porta Fontanella; proximity: Oca/Chiocciola
-Via Fiorentina,Via,tutti,Fuori le Mura / Extra Moenia,Extra Moenia,Fuori Porta Camollia verso nord; prosecuzione Via Camollia; proximity: Istrice
-Via Rinaldo Franci,Via,tutti,Fuori le Mura / Extra Moenia,Extra Moenia,Fuori mura residenziale; proximity: verificare posizione esatta
-Via Enea Silvio Piccolomini,Via,tutti,Fuori le Mura / Extra Moenia,Extra Moenia,Fuori mura; zona universitaria; proximity: Tartuca/Chiocciola
-Viale Don Giovanni Minzoni,Viale,tutti,Fuori le Mura / Extra Moenia,Extra Moenia,Fuori mura nord; proximity: Istrice; zona residenziale nord
+Chiasso del Bargello,Chiasso,2–10,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.10"""
+Costa Larga,Costa,tutti,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazza Jacopo della Quercia,Piazza,tutti,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazza Postierla,Piazza,tutti,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazza del Campo,Piazza,11–14,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.11 al n.14"""
+Piazza del Duomo,Piazza,tutti,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazzetta Luigi Bonelli,Piazzetta,3–5,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.3 al n.5"""
+Via Casato di Sotto,Via,2–88,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.88"""
+Via Monna Agnese,Via,5–7,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.5 al n.7"""
+Via San Pietro,Via,1–13 dispari,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.13 e dal n.2 al n.58"""
+Via San Pietro,Via,2–58 pari,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.13 e dal n.2 al n.58"""
+Via del Capitano,Via,tutti,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via del Castoro,Via,tutti,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via del Poggio,Via,tutti,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via delle Campane,Via,1–17,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.17"""
+Via di Città,Via,57–137 dispari,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.57 al n.137 e dal n.84 al n.158"""
+Via di Città,Via,84–158 pari,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.57 al n.137 e dal n.84 al n.158"""
+Vicolo dei Percennesi,Vicolo,tutti,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo del Verchione,Vicolo,tutti,Aquila,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Piazza Salimbeni,Piazza,tutti,Bruco,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazza San Francesco,Piazza,1–13,Bruco,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.13"""
+Piazza dell'Abbadia,Piazza,6–7,Bruco,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.6 al n.7"""
+Piazza di Ovile,Piazza,tutti,Bruco,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Banchi di Sopra,Via,64–88,Bruco,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.64 al n.88"""
+Via degli Orti,Via,tutti,Bruco,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via dei Rossi,Via,1–127,Bruco,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.127"""
+Via del Comune,Via,tutti,Bruco,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via dell'Abbadia,Via,1–7 dispari,Bruco,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.7 e dal n.2 al n.6"""
+Via dell'Abbadia,Via,2–6 pari,Bruco,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.7 e dal n.2 al n.6"""
+Via di Mezzo,Via,tutti,Bruco,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via di Vallerozzi,Via,120–140,Bruco,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.120 al n.140"""
+Vicolo degli Orbachi,Vicolo,tutti,Bruco,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo di Sinitraia,Vicolo,tutti,Bruco,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Pian dei Mantellini,Pian,39–69 dispari,Chiocciola,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.39 al n.69 e dal n.48 al n.54"""
+Pian dei Mantellini,Pian,48–54 pari,Chiocciola,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.39 al n.69 e dal n.48 al n.54"""
+Via Ettore Bastianini,Via,1–3 dispari,Chiocciola,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.3 e dal n.2 al n.8"""
+Via Ettore Bastianini,Via,2–8 pari,Chiocciola,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.3 e dal n.2 al n.8"""
+Via San Marco,Via,tutti,Chiocciola,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via San Quirico,Via,13–23 dispari,Chiocciola,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.13 al n.23 e dal n.32 al n.40"""
+Via San Quirico,Via,32–40 pari,Chiocciola,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.13 al n.23 e dal n.32 al n.40"""
+Via Tommaso Pendola,Via,41–41,Chiocciola,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""n.41"""
+Via della Diana,Via,tutti,Chiocciola,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via delle Sperandie,Via,tutti,Chiocciola,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Vicolo dei Monelli,Vicolo,tutti,Chiocciola,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Costarella dei Barbieri,Costarella,1–5,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.5"""
+Piazza Indipendenza,Piazza,tutti,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazza Tolomei,Piazza,tutti,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazza del Campo,Piazza,30–67,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.30 al n.67"""
+Via Banchi di Sopra,Via,1–47 dispari,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.47 e dal n.2 al n.62"""
+Via Banchi di Sopra,Via,2–62 pari,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.47 e dal n.2 al n.62"""
+Via Banchi di Sotto,Via,1–53 dispari,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.53 e dal n.2 al n.50"""
+Via Banchi di Sotto,Via,2–50 pari,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.53 e dal n.2 al n.50"""
+Via Cecco Angiolieri,Via,tutti,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Rinaldini,Via,2–12,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.12"""
+Via Sallustio Bandini,Via,2–38,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.38"""
+Via San Vigilio,Via,1–29,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.29"""
+Via dei Pontani,Via,1–9,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.9"""
+Via dei Rossi,Via,2–24,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.24"""
+Via dei Termini,Via,1–37 dispari,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.37 e dal n.2 al n.44"""
+Via dei Termini,Via,2–44 pari,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.37 e dal n.2 al n.44"""
+Via del Moro,Via,1–3 dispari,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.3 e dal n.2 al n.14"""
+Via del Moro,Via,2–14 pari,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.3 e dal n.2 al n.14"""
+Via del Refe Nero,Via,1–17,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.17"""
+Via delle Donzelle,Via,tutti,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via di Calzoleria,Via,tutti,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via di Città,Via,1–33 dispari,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.33 e dal n.2 al n.28"""
+Via di Città,Via,2–28 pari,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.33 e dal n.2 al n.28"""
+Vicolo Rinuccini,Vicolo,tutti,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo San Paolo,Vicolo,tutti,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo dei Borsellai,Vicolo,tutti,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo dei Pollaioli,Vicolo,tutti,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo del Castellare,Vicolo,tutti,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo del Coltellinaio,Vicolo,tutti,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo del Vento,Vicolo,tutti,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo del Viscione,Vicolo,tutti,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo della Rosa,Vicolo,1–1,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""n.1"""
+Vicolo della Torre,Vicolo,tutti,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo di Pier Pettinajo,Vicolo,tutti,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo di San Pietro,Vicolo,tutti,Civetta,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Costa dell'Incrociata,Costa,tutti,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Costa di Sant'Antonio,Costa,1–15 dispari,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.15 e dal n.2 al n.4"""
+Costa di Sant'Antonio,Costa,2–4 pari,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.15 e dal n.2 al n.4"""
+Piazza Giacomo Matteotti,Piazza,tutti,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazza San Domenico,Piazza,tutti,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazzetta degli Alberghi,Piazzetta,tutti,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Banchi di Sopra,Via,49–99,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.49 al n.99"""
+Via Federico Tozzi,Via,tutti,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Giuseppe Pianigiani,Via,tutti,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via dei Montanini,Via,1–67,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.67"""
+Via dei Pontani,Via,2–8,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.8"""
+Via dei Termini,Via,39–101 dispari,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.39 al n.101 e dal n.46 al n.90"""
+Via dei Termini,Via,46–90 pari,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.39 al n.101 e dal n.46 al n.90"""
+Via del Cavallerizzo,Via,1–1,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""n.1"""
+Via del Cavalletto,Via,tutti,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Via del Paradiso,Via,tutti,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via del Rustichetto,Via,tutti,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Via dell'Arco dei Malavolti,Via,tutti,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via della Sapienza,Via,tutti,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via delle Terme,Via,52–96 pari,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.52 al n.96 e dal n.85 al 99"""
+Via delle Terme,Via,85–85 dispari,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.52 al n.96 e dal n.85 al 99"""
+Via di Camporegio,Via,tutti,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Viale Curtatone,Viale,tutti,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Viale dei Mille,Viale,1–5,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.5"""
+Vicolo dei Malavolti,Vicolo,tutti,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo del Campaccio,Vicolo,tutti,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo della Palla a corda,Vicolo,1–30,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.30"""
+Vicolo della Rosa,Vicolo,2–4,Drago,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.4"""
+Piazza Provenzano Salvani,Piazza,tutti,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazza San Francesco,Piazza,14–23,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.14 al n.23"""
+Piazzetta della Giraffa,Piazzetta,tutti,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Lucherini,Via,tutti,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Provenzano Salvani,Via,tutti,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Sallustio Bandini,Via,1–29,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.29"""
+Via San Pietro a Ovile,Via,tutti,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via dei Baroncelli,Via,tutti,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via dei Rossi,Via,26–108,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.26 al n.108"""
+Via del Fosso,Via,tutti,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Via del Giglio,Via,tutti,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via del Moro,Via,15–21,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.15 al n.21 e dal 16 al 20"""
+Via del Refe Nero,Via,2–24,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.24"""
+Via delle Vergini,Via,tutti,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Vicolo del Fontino,Vicolo,tutti,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo della Viola,Vicolo,tutti,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo di Provenzano,Vicolo,tutti,Giraffa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Chiasso del Pignattello,Chiasso,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Costa dei Paparoni,Costa,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+La Lizza,La,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazza Antonio Gramsci,Piazza,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazza Guido Chigi Saracini,Piazza,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazza della Libertà,Piazza,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Strada del Rastrello,Strada,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Camollia,Via,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Campansi,Via,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Cesare Maccari,Via,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Giuseppe Garibaldi,Via,1–15 dispari,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.15 e dal n.2 al n.18"""
+Via Giuseppe Garibaldi,Via,2–18 pari,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.15 e dal n.2 al n.18"""
+Via Malta,Via,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Paparoni,Via,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Rinaldo Franci,Via,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via XXV Aprile,Via,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via degli Umiliati,Via,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via dei Gazzani,Via,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via dei Montanini,Via,69–109,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.69 al n.109"""
+Via del Cavallerizzo,Via,2–6,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.6"""
+Via del Pignattello,Via,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Via del Romitorio,Via,1–10,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.10"""
+Via del Sasso di San Bernardino,Via,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via della Vecchia,Via,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via dello Stadio,Via,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Via di Fontegiusta,Via,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Viale Guglielmo Marconi,Viale,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Viale dei Mille,Viale,2–2,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""n.2"""
+Vicolo della Magione,Vicolo,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo dello Sportello,Vicolo,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo di Malizia,Vicolo,tutti,Istrice,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Logge del Papa,Logge,1–7,Leocorno,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.7"""
+Piazzetta Virgilio Grassi,Piazzetta,tutti,Leocorno,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Banchi di Sotto,Via,55–85,Leocorno,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.55 al n.85"""
+Via Pagliaresi,Via,2–20,Leocorno,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.20"""
+Via Sallustio Bandini,Via,31–81 dispari,Leocorno,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.31 al n.81 e dal n.40 al n.84"""
+Via Sallustio Bandini,Via,40–84 pari,Leocorno,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.31 al n.81 e dal n.40 al n.84"""
+Via San Martino,Via,1–75,Leocorno,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.75"""
+Via San Vigilio,Via,2–6,Leocorno,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.6"""
+Via del Porrione,Via,37–91,Leocorno,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.37 al n.91"""
+Via di Follonica,Via,tutti,Leocorno,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via di Pantaneto,Via,1–111 dispari,Leocorno,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.111 e dal n.2 al n.152"""
+Via di Pantaneto,Via,2–152 pari,Leocorno,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.111 e dal n.2 al n.152"""
+Vicolo Magalotti,Vicolo,tutti,Leocorno,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo degli Orefici,Vicolo,tutti,Leocorno,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Piazza del Sale,Piazza,tutti,Lupa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazza dell'Abbadia,Piazza,1–5,Lupa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.5"""
+Piazzetta Ezio Felici,Piazzetta,tutti,Lupa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Giuseppe Garibaldi,Via,17–71 dispari,Lupa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.17 al n.71 e dal n.20 al n.82"""
+Via Giuseppe Garibaldi,Via,20–82 pari,Lupa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.17 al n.71 e dal n.20 al n.82"""
+Via Pian d'Ovile,Via,tutti,Lupa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via dei Montanini,Via,2–158,Lupa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.158"""
+Via dell'Abbadia,Via,8–18 pari,Lupa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.9 al n.11 e dal n.8 al n.18"""
+Via dell'Abbadia,Via,9–11 dispari,Lupa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.9 al n.11 e dal n.8 al n.18"""
+Via della Stufa secca,Via,tutti,Lupa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via di Fontenuova,Via,tutti,Lupa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via di Vallerozzi,Via,1–99 dispari,Lupa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.99 e dal n.2 al n.118"""
+Via di Vallerozzi,Via,2–118 pari,Lupa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.99 e dal n.2 al n.118"""
+Vicolo del Lavatoio,Vicolo,tutti,Lupa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo di Borgo Franco,Vicolo,tutti,Lupa,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Piazza Santa Spirito,Piazza,tutti,Nicchio,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazzetta di Samoreci,Piazzetta,tutti,Nicchio,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Santa Chiara,Via,tutti,Nicchio,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via dei Pispini,Via,tutti,Nicchio,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via dell'Oliviera,Via,tutti,Nicchio,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via di Fiera Nuova,Via,tutti,Nicchio,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via di Fiera Vecchia,Via,tutti,Nicchio,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via di Pantaneto,Via,113–159,Nicchio,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.113 al n.159"""
+Vicolo del Sasso,Vicolo,tutti,Nicchio,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo di Finimondo,Vicolo,tutti,Nicchio,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Costa di Sant'Antonio,Costa,17–17,Oca,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""n.17"""
+Via Santa Caterina,Via,tutti,Oca,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via dei Pittori,Via,tutti,Oca,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via della Galluzza,Via,tutti,Oca,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via delle Terme,Via,19–83 dispari,Oca,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.50 e dal n.19 al n.83"""
+Via delle Terme,Via,2–50 pari,Oca,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.50 e dal n.19 al n.83"""
+Via di Diacceto,Via,2–16,Oca,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.16"""
+Via di Fontebranda,Via,2–68 pari,Oca,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.68 e dal n.65 al n.81"""
+Via di Fontebranda,Via,65–81 dispari,Oca,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.68 e dal n.65 al n.81"""
+Vicolo del Costaccino,Vicolo,tutti,Oca,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo del Forcone,Vicolo,tutti,Oca,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo del Tiratoio,Vicolo,tutti,Oca,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo del Trapasso,Vicolo,tutti,Oca,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo della Macina,Vicolo,tutti,Oca,Terzo di Camollia,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Piazza del Campo,Piazza,2–10,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.10"""
+Piazza del Mercato,Piazza,1–20,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.20"""
+Via Casato di Sopra,Via,tutti,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Via Casato di Sotto,Via,1–59,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.59"""
+Via Giovanni Duprè,Via,tutti,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via San Pietro,Via,45–57,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.45 al n.57"""
+Via Sant'Agata,Via,2–36,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.36"""
+Via del Mercato,Via,tutti,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via della Fonte,Via,tutti,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via della Stufa,Via,tutti,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via delle Lombarde,Via,tutti,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via di Fontanella,Via,tutti,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via di Porta Giustizia,Via,2–6,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.6"""
+Vicolo degli Ugurgieri,Vicolo,tutti,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo del Sambuco,Vicolo,tutti,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo della Fonte,Vicolo,tutti,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo delle Pietre,Vicolo,tutti,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo di San Salvatore,Vicolo,tutti,Onda,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Pian dei Mantellini,Pian,1–37 dispari,Pantera,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.37 e dal n.2 al n.46"""
+Pian dei Mantellini,Pian,2–46 pari,Pantera,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.37 e dal n.2 al n.46"""
+Piazza del Conte,Piazza,tutti,Pantera,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazzetta delle Due Porte,Piazzetta,tutti,Pantera,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Ettore Bastianini,Via,10–18 pari,Pantera,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.5 al n.7 e dal n.10 al n.18"""
+Via Ettore Bastianini,Via,5–7 dispari,Pantera,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.5 al n.7 e dal n.10 al n.18"""
+Via Paolo Mascagni,Via,tutti,Pantera,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via San Quirico,Via,1–11 dispari,Pantera,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.11 e dal n.2 al n.30"""
+Via San Quirico,Via,2–30 pari,Pantera,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.11 e dal n.2 al n.30"""
+Via Stalloreggi,Via,tutti,Pantera,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via del Fosso di Sant'Ansano,Via,1–5 dispari,Pantera,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.5 e dal n.6 al n.14"""
+Via del Fosso di Sant'Ansano,Via,6–14 pari,Pantera,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.5 e dal n.6 al n.14"""
+Via del Nuovo Asilo,Via,tutti,Pantera,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via di Castelvecchio,Via,1–15 dispari,Pantera,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.15 e dal n.2 al n.8"""
+Via di Castelvecchio,Via,2–8 pari,Pantera,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.15 e dal n.2 al n.8"""
+Vicolo del Contino,Vicolo,tutti,Pantera,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Chiasso del Bargello,Chiasso,1–7,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.7"""
+Costarella dei Barbieri,Costarella,2–4,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.4"""
+Piazza San Giovanni,Piazza,tutti,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazza del Campo,Piazza,15–29,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.15 al n.29"""
+Piazzetta Luigi Bonelli,Piazzetta,1–2,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.2"""
+Piazzetta della Selva,Piazzetta,tutti,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Franciosa,Via,tutti,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Monna Agnese,Via,1–3 dispari,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.3 e dal n.2 al n.22"""
+Via Monna Agnese,Via,2–22 pari,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.3 e dal n.2 al n.22"""
+Via dei Fusari,Via,tutti,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via dei Pellegrini,Via,tutti,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via del Fosso di Sant'Ansano,Via,2–4,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.4"""
+Via delle Campane,Via,2–10,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.10"""
+Via delle Terme,Via,1–17,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.17"""
+Via di Beccheria,Via,tutti,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via di Città,Via,30–82 pari,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.35 al n.55 e dal n.30 al n.82"""
+Via di Città,Via,35–55 dispari,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.35 al n.55 e dal n.30 al n.82"""
+Via di Diacceto,Via,18–38 pari,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.25 e dal n.18 al n.38"""
+Via di Diacceto,Via,1–25 dispari,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.25 e dal n.18 al n.38"""
+Via di Fontebranda,Via,1–63,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.63"""
+Via di Valle piatta,Via,tutti,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Vicolo del Costone,Vicolo,tutti,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo del Pozzo,Vicolo,tutti,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo delle Carrozze,Vicolo,tutti,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo di San Girolamo,Vicolo,tutti,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo di Vallle piatta,Vicolo,tutti,Selva,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Piazza Silvio Gigli,Piazza,tutti,Tartuca,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Prato di Sant'Agostino,Prato,tutti,Tartuca,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Via Pier Andrea Mattioli,Via,tutti,Tartuca,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via San Pietro,Via,60–86,Tartuca,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.60 al n.86"""
+Via Sant'Agata,Via,1–5,Tartuca,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.5"""
+Via Tito Sarrocchi,Via,tutti,Tartuca,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Tommaso Pendola,Via,1–39 dispari,Tartuca,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.39 e dal n.2 al n.62"""
+Via Tommaso Pendola,Via,2–62 pari,Tartuca,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.39 e dal n.2 al n.62"""
+Via delle Cerchia,Via,tutti,Tartuca,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via di Castelvecchio,Via,10–44 pari,Tartuca,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.17 al n.67 e dal n.10 al n.44"""
+Via di Castelvecchio,Via,17–67 dispari,Tartuca,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.17 al n.67 e dal n.10 al n.44"""
+Vicolo del Saltarello,Vicolo,tutti,Tartuca,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo della Tartuca,Vicolo,tutti,Tartuca,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo di Castelvecchio,Vicolo,tutti,Tartuca,Terzo di Città,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Logge del Papa,Logge,9–15,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.9 al n.15"""
+Pescheria,Pescheria,tutti,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Piazza del Campo,Piazza,1–1 dispari,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""n.1 e dal n.68 al n.81"""
+Piazza del Campo,Piazza,68–81 pari,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""n.1 e dal n.68 al n.81"""
+Piazza del Mercato,Piazza,21–53,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.21 al n.53"""
+Via Banchi di Sotto,Via,52–52,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""n.52"""
+Via Rinaldini,Via,1–17,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.17"""
+Via Salicotto,Via,tutti,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via San Martino,Via,2–42,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.2 al n.42"""
+Via degli Archi,Via,tutti,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via dei Malcontenti,Via,tutti,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via del Luparello,Via,tutti,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via del Porrione,Via,1–35 dispari,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.35 e dal n.2 al n.114"""
+Via del Porrione,Via,2–114 pari,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.35 e dal n.2 al n.114"""
+Via del Rialto,Via,tutti,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via del Sole,Via,1–41 dispari,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.41 e dal n.2 al n.14"""
+Via del Sole,Via,2–14 pari,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.41 e dal n.2 al n.14"""
+Via delle Scalelle,Via,tutti,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via di Porta Giustizia,Via,1–27 dispari,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.27 e dal n.8 al n.14"""
+Via di Porta Giustizia,Via,8–14 pari,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.27 e dal n.8 al n.14"""
+Vicolo del Contradino,Vicolo,tutti,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo del Vannello,Vicolo,tutti,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo dell'Oro,Vicolo,tutti,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo della Fortuna,Vicolo,tutti,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo della Manna,Vicolo,tutti,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo delle Scotte,Vicolo,tutti,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Vicolo di Coda,Vicolo,tutti,Torre,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""
+Piazza Alessandro Manzoni,Piazza,tutti,Valdimontone,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via Pagliaresi,Via,1–23,Valdimontone,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.1 al n.23"""
+Via Roma,Via,tutti,Valdimontone,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via San Girolamo,Via,tutti,Valdimontone,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via dei Servi,Via,tutti,Valdimontone,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via del Sole,Via,16–20,Valdimontone,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.16 al n.20"""
+Via delle Cantine,Via,tutti,Valdimontone,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Via di Pantaneto,Via,154–166,Valdimontone,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""dal n.154 al n.166"""
+Via di Valdimontone,Via,tutti,Valdimontone,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutta"""
+Vicolo di San Clemente,Vicolo,tutti,Valdimontone,Terzo di San Martino,"Fonte: ilpalio.org (le-strade-delle-contrade), dato originale: ""tutto"""

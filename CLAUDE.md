@@ -14,7 +14,7 @@ backend/           FastAPI app (Python 3.12, async SQLAlchemy)
     api/           REST routes: listings, contrade, admin
     db/            SQLAlchemy models + Alembic migrations
     matching/      ContradaMatcher — maps raw addresses to contrade via CSV
-    scraping/      Data ingestion pipeline (runner, normalizer, scheduler)
+    scraping/      Data ingestion pipeline (runner, normalizer, apify_client, cli)
 data/              vie_contrade.csv — street→contrada mapping rules
 nginx/             Nginx config (reverse proxy + static file serving)
 docker-compose.yml Postgres + backend + Nginx
@@ -38,10 +38,9 @@ Migrations run automatically at startup via Alembic (`alembic upgrade head` is c
 | Variable | Default | Purpose |
 |---|---|---|
 | `POSTGRES_*` | see example | DB connection |
-| `APIFY_API_TOKEN` | empty | Apify token (unused while placeholder mode is active) |
+| `APIFY_API_TOKEN` | empty | Apify token, required for scraping to work |
 | `SECRET_KEY` | changeme | Bearer token for `/api/v1/admin/*` |
-| `CORS_ORIGINS` | localhost:3000 | Comma-separated allowed origins |
-| `SCRAPING_INTERVAL_HOURS` | 12 | How often the scheduler fires |
+| `CORS_ORIGINS` | localhost:3300 | Comma-separated allowed origins |
 
 ---
 
@@ -49,39 +48,28 @@ Migrations run automatically at startup via Alembic (`alembic upgrade head` is c
 
 `runner.run_scraping(source)` is the entry point for one full cycle:
 
-1. Fetch raw items for `source` (`"immobiliare"` or `"idealista"`)
+1. Trigger the Apify actor for `source` (`"immobiliare"` or `"idealista"`) via `apify_client.ApifyClient.scrape` and wait for the dataset
 2. Normalize each item via `normalizer.NORMALIZERS[source]`
 3. Upsert into `listings` (conflict on `external_id + source`)
 4. Deactivate listings not seen in the last 48 h from that source
 
-The scheduler (`apscheduler`) fires `run_scraping` for both sources every `SCRAPING_INTERVAL_HOURS`. Manual trigger: `POST /api/v1/admin/scraping/trigger` with `{"source": "all"}` and a `Bearer <SECRET_KEY>` header.
+Actors used: `p9QZzUdBCGXMDuKad` (memo23/immobiliare-scraper) and `oJTRDX4iyfR3erNnv` (dz_omar/idealista-scraper-api), configured in `apify_client.py`. Search URLs (Siena, vendita + affitto) and per-actor input live in `runner.py`'s `_ACTOR_INPUT`. Requires `APIFY_API_TOKEN` in `.env`.
 
-### Placeholder mode (current)
+Each actor's real output is deeply nested and actor-specific — immobiliare flattens most fields into a `_enhanced` convenience object, idealista is flatter with `multimedia.images[].url` etc. See `normalizer.py` for the exact field mapping; don't trust the actors' public doc pages for field names, they're inaccurate — inspect a live item instead (`ApifyClient.scrape(...)` with `maxItems`/`desiredResults` small).
 
-Live Apify calls are disabled. `runner.py` calls `placeholder.get_placeholder_items(source)` instead, which returns 5 hardcoded listings per source with realistic Siena addresses and `placehold.co` image URLs. The rest of the pipeline (normalize → upsert → deactivate) runs unchanged.
+### Running scraping
 
-### Re-enabling Apify
+There is no scheduler — scraping only runs when triggered:
 
-1. In `runner.py`, replace the `get_placeholder_items` import and call:
-
-   ```python
-   # remove:
-   from app.scraping.placeholder import get_placeholder_items
-   ...
-   raw_items = get_placeholder_items(source)
-
-   # add back:
-   from app.scraping.apify_client import ACTOR_IDEALISTA, ACTOR_IMMOBILIARE, get_apify_client
-   ...
-   _ACTOR_MAP = {"immobiliare": ACTOR_IMMOBILIARE, "idealista": ACTOR_IDEALISTA}
-   _ACTOR_INPUT = { ... }   # see git history for the original inputs
-   ...
-   client = get_apify_client()
-   raw_items = await client.scrape(_ACTOR_MAP[source], _ACTOR_INPUT[source])
-   ```
-
-2. Set `APIFY_API_TOKEN` in `.env`.
-3. The `ApifyClient` in `scraping/apify_client.py` is fully intact — no changes needed there.
+- **Manually, inside the running container:**
+  ```bash
+  docker compose exec backend python -m app.scraping.cli --source all   # or immobiliare / idealista
+  ```
+- **Via the admin API:** `POST /api/v1/admin/scraping/trigger` with `{"source": "all"}` and a `Bearer <SECRET_KEY>` header (fires in the background, poll `GET /api/v1/admin/scraping/runs` for status).
+- **Via cron**, on the host, calling into the container:
+  ```cron
+  0 */12 * * * cd /path/to/contrade && docker compose exec -T backend python -m app.scraping.cli --source all >> /var/log/contrade-scraping.log 2>&1
+  ```
 
 ---
 

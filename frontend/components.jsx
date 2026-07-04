@@ -79,7 +79,14 @@ window.Icon = Icon;
 
 function ContradaBadge({ contrada, size = "sm", confidence = "certain" }) {
   const c = window.CONTRADA_BY_NAME[contrada];
-  if (!c) return null;
+  if (!c) {
+    if (confidence !== 'uncertain') return null;
+    return (
+      <span className={`contrada-badge contrada-badge--${size} contrada-badge--unknown`}>
+        <span className="contrada-badge__name">Incerto</span>
+      </span>
+    );
+  }
   const cls = `contrada-badge contrada-badge--${size}${confidence === 'uncertain' ? ' contrada-badge--uncertain' : ''}`;
   return (
     <span className={cls} style={{ background: c.color, color: c.text }}>

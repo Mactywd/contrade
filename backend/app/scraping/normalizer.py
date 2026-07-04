@@ -23,40 +23,70 @@ def _safe_int(value: Any) -> int | None:
         return None
 
 
+_MAX_REALISTIC_CIVIC = 999
+
+_IDEALISTA_TYPE_IT = {
+    "flat": "Appartamento",
+    "duplex": "Duplex",
+    "studio": "Monolocale",
+    "penthouse": "Attico",
+    "chalet": "Chalet",
+    "countryHouse": "Casale",
+    "countryhouse": "Casale",
+}
+
+
+def _idealista_type_it(raw_type: str | None) -> str | None:
+    if not raw_type:
+        return None
+    return _IDEALISTA_TYPE_IT.get(raw_type, _IDEALISTA_TYPE_IT.get(raw_type.lower(), raw_type))
+
+
 def _extract_civic(address: str) -> tuple[int | None, str | None]:
     """Returns (civic_number, civic_letter) from an address string."""
     m = re.search(r",\s*(\d+)([a-zA-Z])?", address)
     if m:
-        return int(m.group(1)), m.group(2)
+        civic = int(m.group(1))
+        if civic > _MAX_REALISTIC_CIVIC:
+            # Not a real civic number — e.g. idealista substitutes Siena's
+            # postal code (53100) here when the exact address is hidden.
+            return None, None
+        return civic, m.group(2)
     return None, None
 
 
 def _extract_street(address: str) -> str | None:
-    m = re.match(r"^([^,\d]+)", address.strip())
-    if m:
-        return m.group(1).strip().rstrip(",").strip()
-    return None
+    """Everything before the civic number (", 12"), so street names that
+    themselves contain digits (e.g. "Via 24 Maggio") aren't truncated."""
+    civic_match = re.search(r",\s*(\d+)([a-zA-Z])?", address)
+    street = address[: civic_match.start()] if civic_match else address
+    street = street.strip().rstrip(",").strip()
+    return street or None
 
 
 def normalize_immobiliare(raw: dict) -> dict | None:
     """
-    Normalizes a listing from igolaizola/immobiliare-it-scraper output.
+    Normalizes a listing from the memo23/immobiliare-scraper Apify actor output.
+    Real items carry a flattened "_enhanced" convenience object alongside the
+    deeply-nested raw payload; we read from that.
     Returns None if the item is not a valid listing.
     """
-    external_id = str(raw.get("id") or raw.get("realEstateId") or "")
+    enhanced = raw.get("_enhanced") or {}
+
+    external_id = str(raw.get("id") or raw.get("uuid") or "")
     if not external_id:
         return None
 
-    url = raw.get("url") or raw.get("seoUrl") or ""
+    url = enhanced.get("listingUrl") or enhanced.get("sourceUrl") or raw.get("shareUrl") or ""
     if not url:
         return None
 
-    listing_type = "affitto" if "affitto" in url.lower() else "vendita"
+    contract = str(enhanced.get("contractType") or "").lower()
+    listing_type = "affitto" if ("rent" in contract or "affitto" in contract) else "vendita"
 
-    price_raw = raw.get("price") or raw.get("priceValue") or 0
-    price = _safe_int(price_raw)
+    price = _safe_int(enhanced.get("priceAmount"))
 
-    address_raw = raw.get("address") or raw.get("location") or ""
+    address_raw = enhanced.get("address") or ""
     civic_number, civic_letter = _extract_civic(address_raw)
     street_name = _extract_street(address_raw)
 
@@ -65,37 +95,41 @@ def normalize_immobiliare(raw: dict) -> dict | None:
     contrada = match.contrada if match else None
     confidence = match.confidence if match else "none"
 
-    images_raw = raw.get("images") or raw.get("photos") or []
-    images = [img.get("url") or img if isinstance(img, str) else img.get("src", "") for img in images_raw]
-    images = [i for i in images if i]
+    images = [i for i in (enhanced.get("photoUrls") or []) if i]
 
-    size = _safe_int(raw.get("surfaceValue") or raw.get("size") or raw.get("surface"))
-    price_per_sqm = (price // size) if price and size and size > 0 else None
+    size = _safe_int(enhanced.get("surfaceSqm"))
+    price_per_sqm = _safe_int(enhanced.get("pricePerSqm")) or (
+        price // size if price and size and size > 0 else None
+    )
+
+    description = enhanced.get("descriptionText")
+    if not description and isinstance(raw.get("description"), dict):
+        description = raw["description"].get("content")
 
     return {
         "external_id": external_id,
         "source": "immobiliare",
         "source_url": url,
         "listing_type": listing_type,
-        "title": raw.get("title") or raw.get("typologyGALabel"),
-        "description": raw.get("description"),
+        "title": enhanced.get("propertyType") or raw.get("title"),
+        "description": description,
         "price": price,
         "price_per_sqm": price_per_sqm,
         "size": size,
-        "rooms": _safe_int(raw.get("roomsValue") or raw.get("rooms")),
-        "bathrooms": _safe_int(raw.get("bathrooms") or raw.get("bathroomsValue")),
-        "floor": _safe_int(raw.get("floorValue") or raw.get("floor")),
-        "floor_total": _safe_int(raw.get("floorTotalValue") or raw.get("floorTotal")),
+        "rooms": _safe_int(enhanced.get("rooms")),
+        "bathrooms": _safe_int(enhanced.get("bathrooms")),
+        "floor": _safe_int(enhanced.get("floor")),
+        "floor_total": _safe_int(enhanced.get("totalBuildingFloors")),
         "address_raw": address_raw,
         "street_name": street_name,
         "civic_number": civic_number,
         "civic_letter": civic_letter,
         "contrada": contrada,
         "contrada_confidence": confidence,
-        "lat": raw.get("latitude"),
-        "lng": raw.get("longitude"),
+        "lat": enhanced.get("latitude"),
+        "lng": enhanced.get("longitude"),
         "images": images[:10],
-        "features": raw.get("features") or [],
+        "features": list(enhanced.get("amenities") or enhanced.get("featuresTags") or []),
         "raw_data": raw,
         "scraped_at": _now(),
     }
@@ -103,9 +137,12 @@ def normalize_immobiliare(raw: dict) -> dict | None:
 
 def normalize_idealista(raw: dict) -> dict | None:
     """
-    Normalizes a listing from makework36/idealista-scraper output.
+    Normalizes a listing from the dz_omar/idealista-scraper-api Apify actor output.
     """
-    external_id = str(raw.get("propertyCode") or raw.get("id") or "")
+    if raw.get("error"):
+        return None
+
+    external_id = str(raw.get("propertyCode") or "")
     if not external_id:
         return None
 
@@ -118,9 +155,15 @@ def normalize_idealista(raw: dict) -> dict | None:
 
     price = _safe_int(raw.get("price"))
     size = _safe_int(raw.get("size"))
-    price_per_sqm = (price // size) if price and size and size > 0 else None
+    price_per_sqm = _safe_int(raw.get("priceByArea")) or (
+        price // size if price and size and size > 0 else None
+    )
 
-    address_raw = raw.get("address") or raw.get("location") or raw.get("district") or ""
+    address_raw = raw.get("address") or raw.get("district") or ""
+    # idealista's "address" is actually the listing title (e.g. "4 room flat in
+    # Via Piave, 1, Fuori Porta Camollia, Siena") — strip the leading property
+    # description so what we store is just the address part.
+    address_raw = re.sub(r"^.*?\bin\b\s+", "", address_raw, count=1)
     civic_number, civic_letter = _extract_civic(address_raw)
     street_name = _extract_street(address_raw)
 
@@ -129,23 +172,27 @@ def normalize_idealista(raw: dict) -> dict | None:
     contrada = match.contrada if match else None
     confidence = match.confidence if match else "none"
 
-    images_raw = raw.get("images") or raw.get("multimedia", {}).get("images") or []
-    images = [img.get("url") or img if isinstance(img, str) else "" for img in images_raw]
+    images_raw = (raw.get("multimedia") or {}).get("images") or []
+    images = [img.get("url", "") for img in images_raw if isinstance(img, dict)]
     images = [i for i in images if i]
+
+    features_raw = raw.get("features") or {}
+    features = [k for k, v in features_raw.items() if v] if isinstance(features_raw, dict) else list(features_raw)
 
     return {
         "external_id": external_id,
         "source": "idealista",
         "source_url": url,
         "listing_type": listing_type,
-        "title": raw.get("propertyType") or raw.get("typology"),
+        "title": _idealista_type_it(raw.get("propertyType"))
+        or _idealista_type_it((raw.get("detailedType") or {}).get("typology")),
         "description": raw.get("description"),
         "price": price,
         "price_per_sqm": price_per_sqm,
         "size": size,
         "rooms": _safe_int(raw.get("rooms")),
         "bathrooms": _safe_int(raw.get("bathrooms")),
-        "floor": _safe_int(raw.get("floor")),
+        "floor": None,
         "floor_total": None,
         "address_raw": address_raw,
         "street_name": street_name,
@@ -156,7 +203,7 @@ def normalize_idealista(raw: dict) -> dict | None:
         "lat": raw.get("latitude"),
         "lng": raw.get("longitude"),
         "images": images[:10],
-        "features": raw.get("features") or [],
+        "features": features,
         "raw_data": raw,
         "scraped_at": _now(),
     }

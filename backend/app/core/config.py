@@ -12,10 +12,17 @@ class Settings(BaseSettings):
 
     apify_api_token: str = ""
 
+    openrouter_api_key: str = ""
+    openrouter_model_primary: str = "nvidia/nemotron-3-ultra-550b-a55b:free"
+    openrouter_model_fallback: str = "google/gemma-4-31b-it:free"
+    openrouter_model_paid_fallback: str = "deepseek/deepseek-v4-flash"
+    openrouter_batch_size: int = 20
+    openrouter_requests_per_minute: int = 20
+    openrouter_max_concurrency: int = 12
+    openrouter_translation_batch_size: int = 8
+
     secret_key: str = "changeme"
     cors_origins: str = "http://localhost:3000"
-
-    scraping_interval_hours: int = 12
 
     @property
     def database_url(self) -> str:

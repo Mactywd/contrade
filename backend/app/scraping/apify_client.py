@@ -15,8 +15,8 @@ logger = logging.getLogger(__name__)
 
 APIFY_BASE = "https://api.apify.com/v2"
 
-ACTOR_IMMOBILIARE = "igolaizola/immobiliare-it-scraper"
-ACTOR_IDEALISTA = "makework36/idealista-scraper"
+ACTOR_IMMOBILIARE = "p9QZzUdBCGXMDuKad"  # memo23/immobiliare-scraper
+ACTOR_IDEALISTA = "oJTRDX4iyfR3erNnv"  # dz_omar/idealista-scraper-api
 
 _POLL_INTERVAL = 15  # seconds between status checks
 _TIMEOUT_SECONDS = 3600  # 1h max per run
