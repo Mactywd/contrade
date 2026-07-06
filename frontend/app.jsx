@@ -1,8 +1,34 @@
-// Contrade Casa — Main App (API-connected)
+// Casa in Contrada — Main App (API-connected)
 
 const { useState, useEffect, useMemo, useRef, useCallback } = React;
 
 const PER_PAGE = 12;
+
+// ---------- Filter persistence ----------
+// HomePage unmounts when navigating to a listing detail, so its local filter
+// state would be lost on the way back. Persist it in sessionStorage instead, so
+// filters survive detail round-trips (and page reloads within the same tab).
+
+const FILTERS_KEY = 'casaincontrada:filters';
+
+function loadFilters() {
+  try {
+    const raw = sessionStorage.getItem(FILTERS_KEY);
+    if (raw) {
+      const merged = { ...window.DEFAULT_FILTERS, ...JSON.parse(raw) };
+      if (!Array.isArray(merged.contrade)) merged.contrade = [];
+      // Clamp the floor range to the current model (0..5) in case of stale storage.
+      merged.floor_lo = Math.min(Math.max(merged.floor_lo | 0, 0), 5);
+      merged.floor_hi = Math.min(Math.max(merged.floor_hi | 0, merged.floor_lo), 5);
+      return merged;
+    }
+  } catch (e) { /* ignore malformed / unavailable storage */ }
+  return window.DEFAULT_FILTERS;
+}
+
+function saveFilters(filters) {
+  try { sessionStorage.setItem(FILTERS_KEY, JSON.stringify(filters)); } catch (e) { /* ignore */ }
+}
 
 // ---------- Router (hash-based) ----------
 
@@ -36,7 +62,12 @@ function useDebounce(value, delay) {
 
 function ListingImage({ images, contrada, label = "foto principale", className = "" }) {
   const first = images && images[0];
-  if (first && typeof first === 'string') {
+  const [failed, setFailed] = useState(false);
+
+  // Reset error state when the source changes (e.g. lightbox navigation reuses this instance).
+  useEffect(() => { setFailed(false); }, [first]);
+
+  if (first && typeof first === 'string' && !failed) {
     return (
       <img
         src={first}
@@ -44,12 +75,15 @@ function ListingImage({ images, contrada, label = "foto principale", className =
         className={`placeholder-img ${className}`}
         style={{ objectFit: 'cover', width: '100%', height: '100%' }}
         loading="lazy"
-        onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling && (e.target.nextSibling.style.display = ''); }}
+        decoding="async"
+        // Portals (esp. Idealista) block hotlinked images by Referer — send none.
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
       />
     );
   }
-  const seed = first ? (first.seed || 0) : 0;
-  return <PlaceholderImage seed={seed} label={label} contrada={contrada} className={className}/>;
+  const seed = first && typeof first !== 'string' ? (first.seed || 0) : 0;
+  return <PlaceholderImage seed={seed} label={failed ? 'foto non disponibile' : label} contrada={contrada} className={className}/>;
 }
 
 // ---------- Header ----------
@@ -58,10 +92,12 @@ function AppHeader({ total }) {
   return (
     <header className="app-header">
       <div className="app-header__inner">
-        <a href="#/" className="brand">
-          <span className="brand__mark">Contrade Casa</span>
-          <span className="brand__city">Siena</span>
-        </a>
+        <div className="brand">
+          <a href="#/" className="brand__mark">Casa in Contrada</a>
+          <a href="https://goldenhourai.it" target="_blank" rel="noopener noreferrer" className="brand__by">
+            by GoldenHour AI
+          </a>
+        </div>
         <div className="app-header__meta">
           {total != null
             ? <span><b>{total}</b> annunci · <b>17</b> contrade</span>
@@ -79,7 +115,11 @@ function AppFooter() {
   return (
     <footer className="app-footer">
       <div className="app-footer__inner">
-        <div>Contrade Casa · Siena</div>
+        <div>
+          <a href="https://goldenhourai.it" target="_blank" rel="noopener noreferrer" className="footer-link">
+            Powered by GoldenHour AI
+          </a>
+        </div>
         <div>Annunci raccolti da Immobiliare.it e Idealista · Nessuna intermediazione</div>
       </div>
     </footer>
@@ -119,13 +159,13 @@ function ActiveChips({ filters, setFilters }) {
     key: 'b', label: `${filters.bathrooms_min}+ bagni`,
     remove: () => setFilters({ ...filters, bathrooms_min: 0 }),
   });
-  if (filters.floor_lo > 0 || filters.floor_hi < 6) {
+  if (filters.floor_lo > 0 || filters.floor_hi < 5) {
     const lo = filters.floor_lo, hi = filters.floor_hi;
     const FL = window.FLOOR_LABELS;
     const label = lo === hi ? `Piano: ${FL[lo]}` : `Piano: ${FL[lo]} – ${FL[hi]}`;
     chips.push({
       key: 'fl', label,
-      remove: () => setFilters({ ...filters, floor_lo: 0, floor_hi: 6 }),
+      remove: () => setFilters({ ...filters, floor_lo: 0, floor_hi: 5 }),
     });
   }
   if (chips.length === 0) return null;
@@ -200,9 +240,12 @@ function ListingCard({ listing }) {
 // ---------- HomePage ----------
 
 function HomePage() {
-  const [filters, setFilters] = useState(window.DEFAULT_FILTERS);
+  const [filters, setFilters] = useState(loadFilters);
   const [page, setPage] = useState(1);
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // Persist filters so they survive navigating into a listing and back.
+  useEffect(() => { saveFilters(filters); }, [filters]);
 
   const [listings, setListings] = useState([]);
   const [total, setTotal] = useState(null);
@@ -239,12 +282,7 @@ function HomePage() {
     window.API.fetchListings({ ...debouncedFilters, page, per_page: PER_PAGE })
       .then(data => {
         if (cancelled) return;
-        let items = data.listings;
-        // floor_lo===6 means "only Ultimo piano" — no numeric API param, filter client-side
-        if (debouncedFilters.floor_lo === 6) {
-          items = items.filter(l => l.floor != null && l.floor === l.floor_total);
-        }
-        setListings(items);
+        setListings(data.listings);
         setTotal(data.total);
         setTotalPages(data.total_pages || 1);
         setLoading(false);
@@ -259,6 +297,21 @@ function HomePage() {
   }, [debouncedFilters, page]);
 
   const reset = () => setFilters({ ...window.DEFAULT_FILTERS, tipo: filters.tipo });
+
+  const activeFilterCount =
+    filters.contrade.length +
+    (filters.tipo !== 'tutti' ? 1 : 0) +
+    (filters.prezzo_min || filters.prezzo_max ? 1 : 0) +
+    (filters.size_min || filters.size_max ? 1 : 0) +
+    (filters.rooms_min > 0 ? 1 : 0) +
+    (filters.bathrooms_min > 0 ? 1 : 0) +
+    (filters.floor_lo > 0 || filters.floor_hi < 5 ? 1 : 0);
+
+  // Lock body scroll while the mobile filter drawer is open.
+  useEffect(() => {
+    document.body.style.overflow = drawerOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [drawerOpen]);
 
   return (
     <>
@@ -276,9 +329,9 @@ function HomePage() {
       </section> */}
 
       <div className="mobile-toolbar">
-        <button className="btn btn--ghost" onClick={() => setDrawerOpen(true)}>
-          <Icon.Filter width="16" height="16"/> Filtri
-          {filters.contrade.length > 0 && <span style={{ marginLeft: 4, color: 'var(--accent)' }}>· {filters.contrade.length}</span>}
+        <button className="btn btn--ghost mobile-toolbar__btn" onClick={() => setDrawerOpen(true)}>
+          <Icon.Filter width="16" height="16"/> Filtri e contrade
+          {activeFilterCount > 0 && <span className="mobile-toolbar__count">{activeFilterCount}</span>}
         </button>
       </div>
 
@@ -600,7 +653,7 @@ function DetailPage({ id }) {
             </a>
             <div className="cta-card__disclaimer">
               Sarai reindirizzato al portale originale.<br/>
-              Contrade Casa non gestisce trattative o contatti.
+              Casa in Contrada non gestisce trattative o contatti.
             </div>
           </div>
         </aside>

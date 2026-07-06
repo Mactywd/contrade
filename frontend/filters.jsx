@@ -2,7 +2,7 @@
 
 const { useState: useStateF, useEffect: useEffectF, useMemo: useMemoF } = React;
 
-const FLOOR_LABELS = ['T', '1°', '2°', '3°', '4°', '4°+', 'Ultimo'];
+const FLOOR_LABELS = ['T', '1°', '2°', '3°', '4°', '4°+'];
 window.FLOOR_LABELS = FLOOR_LABELS;
 
 const DEFAULT_FILTERS = {
@@ -14,14 +14,14 @@ const DEFAULT_FILTERS = {
   size_max: '',
   rooms_min: 0,            // 0 = any
   bathrooms_min: 0,
-  floor_lo: 0,             // 0=T … 6=Ultimo
-  floor_hi: 6,
+  floor_lo: 0,             // 0=T … 5=4°+
+  floor_hi: 5,
   sort: 'newest',
 };
 window.DEFAULT_FILTERS = DEFAULT_FILTERS;
 
 function FloorRangeSlider({ lo, hi, onChange }) {
-  const N = 6;
+  const N = 5;
   const loPercent = (lo / N) * 100;
   const hiPercent = (hi / N) * 100;
 
@@ -137,7 +137,7 @@ function FilterSidebar({ filters, setFilters, counts, onClose, mobile = false })
                       disabled={disabled}
                       onChange={() => toggleContrada(c.name)}
                     />
-                    <span className="contrada-opt__swatch" style={{ background: c.color }}></span>
+                    <ContradaSwatch contrada={c}/>
                     <span className="contrada-opt__name">{c.name}</span>
                     <span className="contrada-opt__count">{count}</span>
                   </label>

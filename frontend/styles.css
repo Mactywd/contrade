@@ -1,4 +1,4 @@
-/* Contrade Casa — MVP styles */
+/* Casa in Contrada — MVP styles */
 
 :root {
   --bg: oklch(97% 0.012 75);
@@ -18,6 +18,8 @@
   --radius: 6px;
   --radius-lg: 10px;
   --font-display: "Bodoni Moda", "Playfair Display", Georgia, serif;
+  /* Numeric display (prices, stats): elegant but more legible than Bodoni's hairlines */
+  --font-numeric: "Fraunces", "Bodoni Moda", Georgia, serif;
   --font-body: "Manrope", -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Menlo", monospace;
 }
@@ -62,15 +64,17 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; letter-spac
   font-style: italic;
   color: var(--accent);
 }
-.brand__city {
+.brand__by {
   font-family: var(--font-mono);
   font-size: 10px;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-3);
   border-left: 1px solid var(--line-2);
   padding-left: 10px;
+  transition: color 0.15s;
 }
+.brand__by:hover { color: var(--accent); }
 .app-header__meta {
   display: flex; align-items: center; gap: 18px;
   font-family: var(--font-mono);
@@ -340,7 +344,8 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; letter-spac
   color: var(--ink-2);
 }
 .results-head__count b {
-  font-family: var(--font-display);
+  font-family: var(--font-numeric);
+  font-variant-numeric: lining-nums;
   font-size: 22px;
   font-weight: 500;
   color: var(--ink);
@@ -484,13 +489,15 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; letter-spac
   color: var(--ink);
 }
 .price__currency {
-  font-family: var(--font-display);
+  font-family: var(--font-numeric);
+  font-variant-numeric: lining-nums;
   font-weight: 400;
   font-size: 0.7em;
   color: var(--ink-3);
 }
 .price__value {
-  font-family: var(--font-display);
+  font-family: var(--font-numeric);
+  font-variant-numeric: lining-nums;
   font-weight: 500;
   font-size: 1em;
   letter-spacing: -0.01em;
@@ -535,13 +542,17 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; letter-spac
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1;
+  white-space: nowrap;
   box-shadow: 0 1px 3px rgba(0,0,0,0.12);
 }
 .contrada-badge--md { padding: 6px 14px; font-size: 13px; }
 .contrada-badge--lg { padding: 8px 16px; font-size: 14px; }
 .contrada-badge__dot {
-  width: 5px; height: 5px; border-radius: 50%;
+  width: 7px; height: 7px; border-radius: 50%;
+  flex-shrink: 0;
 }
+.contrada-badge--md .contrada-badge__dot { width: 8px; height: 8px; }
+.contrada-badge--lg .contrada-badge__dot { width: 9px; height: 9px; }
 .contrada-badge__warn {
   display: inline-flex;
   margin-left: 2px;
@@ -734,7 +745,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; letter-spac
 
 .mobile-toolbar {
   display: none;
-  position: sticky; top: 60px; z-index: 40;
+  position: sticky; top: 52px; z-index: 40;
   background: var(--bg-elev);
   border-bottom: 1px solid var(--line);
   padding: 10px 16px;
@@ -742,6 +753,22 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; letter-spac
   align-items: center;
 }
 .mobile-toolbar .btn { flex: 1; }
+.mobile-toolbar__btn {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.mobile-toolbar__count {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px; padding: 0 6px;
+  margin-left: 2px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 99px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
 .drawer {
   position: fixed; inset: 0; z-index: 100;
   background: rgba(20, 12, 6, 0.4);
@@ -859,7 +886,8 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; letter-spac
   color: var(--ink-3);
 }
 .stat__value {
-  font-family: var(--font-display);
+  font-family: var(--font-numeric);
+  font-variant-numeric: lining-nums;
   font-size: 28px;
   font-weight: 500;
   color: var(--ink);
@@ -976,12 +1004,19 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; letter-spac
   text-transform: uppercase;
   color: var(--ink-3);
 }
+.footer-link {
+  color: var(--ink-2);
+  font-weight: 600;
+  transition: color 0.15s;
+}
+.footer-link:hover { color: var(--accent); }
 
 /* ---------- Responsive ---------- */
 
 @media (max-width: 980px) {
   .layout { grid-template-columns: 1fr; }
-  .filters { display: none; }
+  /* Hide only the docked sidebar — NOT the copy rendered inside the mobile drawer */
+  .filters:not(.filters--mobile) { display: none; }
   .mobile-toolbar { display: flex; }
   .detail-layout { grid-template-columns: 1fr; }
   .detail-aside { position: static; }
@@ -1003,12 +1038,18 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; letter-spac
   .gallery__item:nth-child(n+2) { display: none; }
   .gallery__item:nth-child(1) .gallery__more { display: flex; }
   .hero { padding: 36px 20px 24px; }
-  .app-header__inner, .layout, .detail { padding-left: 16px; padding-right: 16px; }
+  .app-header__inner { padding: 11px 16px; }
+  .layout, .detail { padding-left: 16px; padding-right: 16px; }
   .app-header__meta { display: none; }
+  .layout { padding-top: 16px; }
 }
 
 @media (max-width: 600px) {
   .grid { grid-template-columns: 1fr; }
   .results-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .sort-wrap { width: 100%; }
+  .sort-wrap .select-wrap { flex: 1; }
   .pagination { flex-direction: column; gap: 14px; }
+  .brand__mark { font-size: 22px; }
+  .detail-header h1 { font-size: clamp(24px, 7vw, 34px); }
 }

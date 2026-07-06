@@ -1,4 +1,4 @@
-// Shared components for Contrade Casa
+// Shared components for Casa in Contrada
 
 const { useState, useEffect, useMemo, useRef, useCallback } = React;
 
@@ -77,22 +77,49 @@ window.Icon = Icon;
 
 // ---------- ContradaBadge ----------
 
+// Two-tone square swatch (contrada's two field colors, split diagonally,
+// ringed by the trim/"lista" color). Accepts a contrada object or name.
+function ContradaSwatch({ contrada, className = "" }) {
+  const c = typeof contrada === 'string' ? window.CONTRADA_BY_NAME[contrada] : contrada;
+  if (!c) {
+    return <span className={`contrada-opt__swatch ${className}`} style={{ background: 'var(--line-2)' }}/>;
+  }
+  const [a, b] = c.colors || [c.color, c.color];
+  return (
+    <span className={`contrada-opt__swatch ${className}`} style={{
+      background: `linear-gradient(135deg, ${a} 0 50%, ${b} 50% 100%)`,
+      boxShadow: `0 0 0 1.5px ${c.trim || 'rgba(0,0,0,0.12)'}, 0 0 0 2.5px rgba(0,0,0,0.10)`,
+      border: 'none',
+    }}/>
+  );
+}
+window.ContradaSwatch = ContradaSwatch;
+
+// ---------- ContradaBadge ----------
+
 function ContradaBadge({ contrada, size = "sm", confidence = "certain" }) {
   const c = window.CONTRADA_BY_NAME[contrada];
   if (!c) {
     if (confidence !== 'uncertain') return null;
     return (
       <span className={`contrada-badge contrada-badge--${size} contrada-badge--unknown`}>
-        <span className="contrada-badge__name">Incerto</span>
+        <span className="contrada-badge__name">Zona di Confine</span>
       </span>
     );
   }
+  const fields = c.colors || [c.color, c.color];
+  // Dot = the field color that is NOT the dominant background, so bg + dot show both colors.
+  const other = c.color === fields[0] ? fields[1] : fields[0];
   const cls = `contrada-badge contrada-badge--${size}${confidence === 'uncertain' ? ' contrada-badge--uncertain' : ''}`;
   return (
-    <span className={cls} style={{ background: c.color, color: c.text }}>
-      <span className="contrada-badge__dot" style={{ background: c.text, opacity: 0.55 }}></span>
+    <span className={cls} style={{
+      background: c.color,
+      color: c.text,
+      boxShadow: `inset 0 0 0 1.5px ${c.trim || 'rgba(0,0,0,0.15)'}, 0 1px 3px rgba(0,0,0,0.14)`,
+    }}>
+      <span className="contrada-badge__dot" style={{ background: other, boxShadow: '0 0 0 1px rgba(0,0,0,0.22)' }}></span>
       <span className="contrada-badge__name">
-        {c.name}{confidence === 'uncertain' ? ' · Incerto' : ''}
+        {c.name}{confidence === 'uncertain' ? ' · Zona di Confine' : ''}
       </span>
       {confidence === 'uncertain' && (
         <span className="contrada-badge__warn" title="Zona di confine tra più contrade">

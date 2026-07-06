@@ -53,6 +53,7 @@ async def list_listings(
     rooms_min: int | None = None,
     bathrooms_min: int | None = None,
     floor_min: int | None = None,
+    floor_max: int | None = None,
     source: str | None = Query(None, pattern="^(immobiliare|idealista)$"),
     sort: str = Query("newest", pattern="^(newest|price_asc|price_desc|size_asc)$"),
     page: int = Query(1, ge=1),
@@ -82,6 +83,8 @@ async def list_listings(
         stmt = stmt.where(Listing.bathrooms >= bathrooms_min)
     if floor_min is not None:
         stmt = stmt.where(Listing.floor >= floor_min)
+    if floor_max is not None:
+        stmt = stmt.where(Listing.floor <= floor_max)
     if source:
         stmt = stmt.where(Listing.source == source)
 

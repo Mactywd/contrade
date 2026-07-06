@@ -5,7 +5,7 @@ from app.api import admin, contrade, listings
 from app.core.config import settings
 
 app = FastAPI(
-    title="Contrade Casa API",
+    title="Casa in Contrada API",
     version="0.1.0",
 )
 
