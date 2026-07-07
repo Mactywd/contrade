@@ -81,3 +81,48 @@ def purge_unreferenced(referenced: set[str]) -> int:
             except OSError as exc:
                 logger.warning("media purge failed for %s/%s: %s", source, name, exc)
     return removed
+
+
+async def cache_images(
+    source: str,
+    urls: list[str],
+    *,
+    client: httpx.AsyncClient | None = None,
+) -> list[str]:
+    """Download `urls` to the media volume; return the /media paths that
+    succeeded (input order preserved). Never raises for image failures."""
+    if not urls:
+        return []
+    os.makedirs(os.path.join(settings.media_root, source), exist_ok=True)
+    sem = asyncio.Semaphore(_MAX_CONCURRENCY)
+    owns_client = client is None
+    client = client or httpx.AsyncClient(timeout=_TIMEOUT, follow_redirects=True)
+
+    async def _one(url: str) -> str | None:
+        key = _media_key(url)
+        existing = _find_existing(source, key)
+        if existing:
+            return existing
+        async with sem:
+            for attempt in range(2):
+                try:
+                    resp = await client.get(url)
+                    resp.raise_for_status()
+                    ext = _ext_from_content_type(resp.headers.get("content-type"))
+                    fs = _fs_path(source, key, ext)
+                    tmp = f"{fs}.tmp"
+                    with open(tmp, "wb") as fh:
+                        fh.write(resp.content)
+                    os.replace(tmp, fs)  # atomic
+                    return _url_path(source, key, ext)
+                except Exception as exc:  # noqa: BLE001 — image failures are non-fatal
+                    if attempt == 1:
+                        logger.warning("image cache failed for %s: %s", url, exc)
+        return None
+
+    try:
+        results = await asyncio.gather(*(_one(u) for u in urls))
+    finally:
+        if owns_client:
+            await client.aclose()
+    return [r for r in results if r]

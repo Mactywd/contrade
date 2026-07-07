@@ -39,3 +39,59 @@ def test_purge_unreferenced_removes_orphans(tmp_path, monkeypatch):
     assert removed == 1
     assert keep.exists()
     assert not drop.exists()
+
+
+import httpx
+import pytest
+
+
+@pytest.mark.asyncio
+async def test_cache_images_downloads_and_returns_local_paths(tmp_path, monkeypatch):
+    monkeypatch.setattr(image_cache.settings, "media_root", str(tmp_path))
+
+    def handler(request):
+        return httpx.Response(200, content=b"\xff\xd8\xff", headers={"content-type": "image/jpeg"})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    url = "https://img.example.com/a/b.jpg?Expires=1&Signature=x"
+    out = await image_cache.cache_images("idealista", [url], client=client)
+    await client.aclose()
+
+    key = image_cache._media_key(url)
+    assert out == [f"/media/idealista/{key}.jpg"]
+    assert os.path.exists(tmp_path / "idealista" / f"{key}.jpg")
+
+
+@pytest.mark.asyncio
+async def test_cache_images_skips_existing_without_downloading(tmp_path, monkeypatch):
+    monkeypatch.setattr(image_cache.settings, "media_root", str(tmp_path))
+    url = "https://img.example.com/a/b.jpg?sig=1"
+    key = image_cache._media_key(url)
+    os.makedirs(tmp_path / "idealista")
+    (tmp_path / "idealista" / f"{key}.jpg").write_bytes(b"cached")
+
+    calls = {"n": 0}
+
+    def handler(request):
+        calls["n"] += 1
+        return httpx.Response(200, content=b"y", headers={"content-type": "image/jpeg"})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    out = await image_cache.cache_images("idealista", [url], client=client)
+    await client.aclose()
+
+    assert out == [f"/media/idealista/{key}.jpg"]
+    assert calls["n"] == 0
+
+
+@pytest.mark.asyncio
+async def test_cache_images_skips_failed_downloads(tmp_path, monkeypatch):
+    monkeypatch.setattr(image_cache.settings, "media_root", str(tmp_path))
+
+    def handler(request):
+        return httpx.Response(403, content=b"AccessDenied")
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    out = await image_cache.cache_images("idealista", ["https://x/y.jpg?s=1"], client=client)
+    await client.aclose()
+    assert out == []
