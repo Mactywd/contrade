@@ -245,9 +245,6 @@ function ListingCard({ listing }) {
         <h3 className="card__title">{listing.title}</h3>
         <div className="card__address">{(listing.address_raw || '').replace(', Siena', '').replace(', Siena SI', '')}</div>
         <SpecsBar listing={listing} variant="card"/>
-        <div className="card__footer">
-          <span className="card__date">{formatRelative(listing.scraped_at)}</span>
-        </div>
       </div>
     </a>
   );

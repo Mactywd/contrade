@@ -469,19 +469,6 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; letter-spac
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.card__footer {
-  margin-top: auto;
-  padding-top: 8px;
-  border-top: 1px dashed var(--line);
-}
-.card__date {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-
 /* ---------- Price ---------- */
 
 .price__main {

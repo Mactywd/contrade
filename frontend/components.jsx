@@ -10,26 +10,12 @@ const formatPrice = (price, type) => {
   return type === 'affitto' ? `€ ${formatted}/mese` : `€ ${formatted}`;
 };
 
-const formatRelative = (iso) => {
-  const d = new Date(iso);
-  const diff = Date.now() - d.getTime();
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor(diff / (1000 * 60 * 60));
-  if (days === 0 && hours < 1) return "Visto poco fa";
-  if (days === 0) return `Visto ${hours}h fa`;
-  if (days === 1) return "Visto 1 giorno fa";
-  if (days < 7) return `Visto ${days} giorni fa`;
-  if (days < 30) return `Visto ${Math.floor(days / 7)} settimane fa`;
-  return `Visto ${Math.floor(days / 30)} mesi fa`;
-};
-
 const formatDateLong = (iso) => {
   const d = new Date(iso);
   return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
 };
 
 window.formatPrice = formatPrice;
-window.formatRelative = formatRelative;
 window.formatDateLong = formatDateLong;
 
 // ---------- Placeholder image (striped SVG, monospace caption) ----------
@@ -214,9 +200,6 @@ function ListingCard({ listing }) {
         <h3 className="card__title">{listing.title}</h3>
         <div className="card__address">{listing.address_raw.replace(', Siena', '')}</div>
         <SpecsBar listing={listing} variant="card"/>
-        <div className="card__footer">
-          <span className="card__date">{formatRelative(listing.scraped_at)}</span>
-        </div>
       </div>
     </a>
   );
