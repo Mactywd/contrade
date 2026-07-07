@@ -11,11 +11,13 @@ import re
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import literal_column, update
+from sqlalchemy import literal_column, select, update
 from sqlalchemy.dialects.postgresql import insert
 
+from app.core.config import settings
 from app.db.database import AsyncSessionLocal
 from app.db.models import Listing, ScrapingRun
+from app.scraping.image_cache import cache_images, purge_unreferenced
 from app.matching.address_resolver import resolve_addresses
 from app.matching.contrada_matcher import MatchResult, get_matcher
 from app.matching.description_translator import translate_descriptions
@@ -187,6 +189,11 @@ async def run_scraping(source: str) -> dict:
             location = n["street_name"] or n["contrada"]
             n["title"] = _build_title(n.get("title"), n.get("rooms"), n.get("size"), location)
 
+        # Cache images locally: portal URLs (esp. idealista's signed CDN links)
+        # expire, so download them while still valid and store /media paths.
+        for n in normalized_items:
+            n["images"] = await cache_images(n["source"], n["images"])
+
         async with AsyncSessionLocal() as db:
             for normalized in normalized_items:
                 stmt = (
@@ -243,6 +250,17 @@ async def run_scraping(source: str) -> dict:
             result = await db.execute(deactivate_stmt)
             deactivated_count = len(result.fetchall())
             await db.commit()
+
+        # Drop media files no longer referenced by any listing.
+        async with AsyncSessionLocal() as db:
+            rows = await db.execute(select(Listing.images))
+            referenced: set[str] = set()
+            for (images,) in rows.all():
+                for path in images or []:
+                    if isinstance(path, str) and path.startswith(f"{settings.media_url_prefix}/"):
+                        referenced.add(path)
+            purged = purge_unreferenced(referenced)
+        logger.info("media purge: removed=%d referenced=%d", purged, len(referenced))
 
         async with AsyncSessionLocal() as db:
             run_obj = await db.get(ScrapingRun, run_id_db)
