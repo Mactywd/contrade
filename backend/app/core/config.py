@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     secret_key: str = "changeme"
     cors_origins: str = "http://localhost:3000"
 
+    media_root: str = "/app/media"
+    media_url_prefix: str = "/media"
+
     @property
     def database_url(self) -> str:
         return (
