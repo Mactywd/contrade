@@ -7,10 +7,15 @@ const API_BASE = (window.__CONFIG__ && window.__CONFIG__.API_BASE) || '/api/v1';
 // Resolve them against the API host so they load in the split-prod setup where
 // the frontend and backend are on different origins. Non-/media values (an
 // external, not-yet-cached URL) pass through unchanged.
+// ?v= busts the CDN edge cache for cached images. Bump it if a stored file is
+// ever re-fetched under the same content-hash path (or to flush a bad cache
+// entry — e.g. the CDN once cached webp as text/plain before the backend
+// registered the mime type). StaticFiles ignores the query.
+window.MEDIA_CACHE_VERSION = '1';
 window.mediaUrl = function (value) {
   if (typeof value !== 'string' || !value.startsWith('/media/')) return value;
   const base = API_BASE.replace(/\/api\/v1\/?$/, '');
-  return base + value;
+  return base + value + '?v=' + window.MEDIA_CACHE_VERSION;
 };
 
 // Colori ufficiali delle 17 contrade (fonte: ilpalio.org/colori_contrade.htm).
