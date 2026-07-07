@@ -3,6 +3,16 @@
 
 const API_BASE = (window.__CONFIG__ && window.__CONFIG__.API_BASE) || '/api/v1';
 
+// Cached images are stored as relative "/media/..." paths (env-agnostic).
+// Resolve them against the API host so they load in the split-prod setup where
+// the frontend and backend are on different origins. Non-/media values (an
+// external, not-yet-cached URL) pass through unchanged.
+window.mediaUrl = function (value) {
+  if (typeof value !== 'string' || !value.startsWith('/media/')) return value;
+  const base = API_BASE.replace(/\/api\/v1\/?$/, '');
+  return base + value;
+};
+
 // Colori ufficiali delle 17 contrade (fonte: ilpalio.org/colori_contrade.htm).
 // Ogni contrada ha due colori di campo (`colors`) + una bordatura/lista (`trim`).
 // `color` = colore dominante usato come sfondo del badge; `text` = testo leggibile su di esso.

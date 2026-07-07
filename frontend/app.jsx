@@ -86,7 +86,7 @@ function ListingImage({ images, contrada, label = "foto principale", className =
   if (first && typeof first === 'string' && !failed) {
     return (
       <img
-        src={first}
+        src={window.mediaUrl(first)}
         alt={label}
         className={`placeholder-img ${className}`}
         style={{ objectFit: 'cover', width: '100%', height: '100%' }}
