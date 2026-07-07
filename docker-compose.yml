@@ -23,6 +23,7 @@ services:
     env_file: .env
     volumes:
       - ./data:/app/data:ro
+      - media_data:/app/media
 
   nginx:
     image: nginx:alpine
@@ -36,3 +37,4 @@ services:
 
 volumes:
   postgres_data:
+  media_data:

@@ -22,6 +22,8 @@ services:
       postgres:
         condition: service_healthy
     env_file: .env
+    volumes:
+      - media_data:/app/media
     networks:
       - internal
       - traefik-public
@@ -44,6 +46,7 @@ services:
 
 volumes:
   postgres_data:
+  media_data:
 
 networks:
   internal:
