@@ -30,6 +30,22 @@ function saveFilters(filters) {
   try { sessionStorage.setItem(FILTERS_KEY, JSON.stringify(filters)); } catch (e) { /* ignore */ }
 }
 
+// The current page is persisted alongside filters so returning from a listing
+// detail restores the page you were on (e.g. page 3), not page 1.
+const PAGE_KEY = 'casaincontrada:page';
+
+function loadPage() {
+  try {
+    const n = parseInt(sessionStorage.getItem(PAGE_KEY), 10);
+    if (n >= 1) return n;
+  } catch (e) { /* ignore */ }
+  return 1;
+}
+
+function savePage(page) {
+  try { sessionStorage.setItem(PAGE_KEY, String(page)); } catch (e) { /* ignore */ }
+}
+
 // ---------- Router (hash-based) ----------
 
 function useRoute() {
@@ -241,11 +257,12 @@ function ListingCard({ listing }) {
 
 function HomePage() {
   const [filters, setFilters] = useState(loadFilters);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(loadPage);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Persist filters so they survive navigating into a listing and back.
+  // Persist filters + page so they survive navigating into a listing and back.
   useEffect(() => { saveFilters(filters); }, [filters]);
+  useEffect(() => { savePage(page); }, [page]);
 
   const [listings, setListings] = useState([]);
   const [total, setTotal] = useState(null);
@@ -259,8 +276,14 @@ function HomePage() {
   // Debounce free-text numeric inputs to avoid firing on every keystroke
   const debouncedFilters = useDebounce(filters, 350);
 
-  // Reset page when filters change
-  useEffect(() => { setPage(1); }, [filters]);
+  // Reset page to 1 when the user changes filters — but NOT on the initial
+  // mount, otherwise returning from a detail (fresh mount) would clobber the
+  // restored page back to 1.
+  const filtersInitialized = useRef(false);
+  useEffect(() => {
+    if (!filtersInitialized.current) { filtersInitialized.current = true; return; }
+    setPage(1);
+  }, [filters]);
 
   // Fetch contrade counts when tipo changes
   useEffect(() => {

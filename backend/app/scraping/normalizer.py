@@ -25,6 +25,51 @@ def _safe_int(value: Any) -> int | None:
 
 _MAX_REALISTIC_CIVIC = 999
 
+# Non-numeric floor codes the portals use for ground/basement levels, where
+# 0 == ground floor. immobiliare (Italian): T=terra, R=rialzato/raised ground,
+# A=ammezzato/mezzanine, S=seminterrato/basement. idealista (Spanish):
+# bj=bajo/ground, en=entresuelo/mezzanine, ss=semisótano, st=sótano/basement.
+_FLOOR_CODES = {
+    "t": 0,
+    "r": 0,
+    "a": 0,
+    "s": -1,
+    "bj": 0,
+    "en": 0,
+    "ss": -1,
+    "st": -1,
+}
+
+
+def _parse_floor(value: Any) -> int | None:
+    """Parse a portal 'floor' field into an int where 0 == ground floor.
+
+    Handles plain integers ("3", "-2"), the Italian/Spanish level codes above,
+    and multi-floor strings ("1 - 2", "S, T", "S3") by taking the first
+    recognizable token. Returns None when nothing is parseable (unknown floor
+    stays NULL rather than being coerced to 0).
+    """
+    if value is None:
+        return None
+    s = str(value).strip().lower()
+    if not s:
+        return None
+    # Plain integer (incl. negative basement levels like "-2").
+    n = _safe_int(s)
+    if n is not None:
+        return n
+    # Otherwise inspect the first token of a combined string.
+    first = re.split(r"[\s,;/|-]+", s, maxsplit=1)[0]
+    if first in _FLOOR_CODES:
+        return _FLOOR_CODES[first]
+    m = re.match(r"-?\d+", first)
+    if m:
+        return int(m.group())
+    for code, floor in _FLOOR_CODES.items():
+        if first.startswith(code):
+            return floor
+    return None
+
 _IDEALISTA_TYPE_IT = {
     "flat": "Appartamento",
     "duplex": "Duplex",
@@ -119,7 +164,7 @@ def normalize_immobiliare(raw: dict) -> dict | None:
         "size": size,
         "rooms": _safe_int(enhanced.get("rooms")),
         "bathrooms": _safe_int(enhanced.get("bathrooms")),
-        "floor": _safe_int(enhanced.get("floor")),
+        "floor": _parse_floor(enhanced.get("floor")),
         "floor_total": _safe_int(enhanced.get("totalBuildingFloors")),
         "address_raw": address_raw,
         "street_name": street_name,
@@ -195,7 +240,7 @@ def normalize_idealista(raw: dict) -> dict | None:
         "size": size,
         "rooms": _safe_int(raw.get("rooms")),
         "bathrooms": _safe_int(raw.get("bathrooms")),
-        "floor": None,
+        "floor": _parse_floor(raw.get("floor")),
         "floor_total": None,
         "address_raw": address_raw,
         "street_name": street_name,
