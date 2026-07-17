@@ -469,6 +469,7 @@ function Gallery({ listing }) {
 function Lightbox({ listing, idx, onClose, onChange }) {
   const images = listing.images || [];
   const total = images.length;
+  const touchStart = useRef(null);
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
@@ -479,6 +480,19 @@ function Lightbox({ listing, idx, onClose, onChange }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [idx, total]);
 
+  const onTouchStart = (e) => {
+    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
+  const onTouchEnd = (e) => {
+    if (!touchStart.current) return;
+    const dx = e.changedTouches[0].clientX - touchStart.current.x;
+    const dy = e.changedTouches[0].clientY - touchStart.current.y;
+    touchStart.current = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      onChange(dx < 0 ? (idx + 1) % total : (idx - 1 + total) % total);
+    }
+  };
+
   return (
     <div style={{
       position: 'fixed', inset: 0, zIndex: 200,
@@ -487,20 +501,17 @@ function Lightbox({ listing, idx, onClose, onChange }) {
       flexDirection: 'column', gap: 16, padding: 20,
     }} onClick={onClose}>
       <div style={{
-        position: 'relative', width: 'min(1100px, 95vw)', aspectRatio: '16/10',
-      }} onClick={(e) => e.stopPropagation()}>
+        position: 'relative', width: 'min(1100px, 95vw)', aspectRatio: '16/10', touchAction: 'pan-y',
+      }} onClick={(e) => e.stopPropagation()}
+        onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <ListingImage images={[images[idx]]} contrada={listing.contrada} label={`foto ${idx + 1} di ${total}`}/>
         <button className="icon-btn" style={{
           position: 'absolute', top: 12, right: 12, background: 'rgba(255,255,255,0.95)', border: 'none',
         }} onClick={onClose}><Icon.Close width="20" height="20"/></button>
-        <button className="icon-btn" style={{
-          position: 'absolute', top: '50%', left: -52, transform: 'translateY(-50%)',
-          background: 'rgba(255,255,255,0.95)', border: 'none', width: 44, height: 44,
-        }} onClick={() => onChange((idx - 1 + total) % total)}><Icon.ChevronL width="20" height="20"/></button>
-        <button className="icon-btn" style={{
-          position: 'absolute', top: '50%', right: -52, transform: 'translateY(-50%)',
-          background: 'rgba(255,255,255,0.95)', border: 'none', width: 44, height: 44,
-        }} onClick={() => onChange((idx + 1) % total)}><Icon.ChevronR width="20" height="20"/></button>
+        <button className="icon-btn lightbox__arrow lightbox__arrow--left"
+          onClick={() => onChange((idx - 1 + total) % total)}><Icon.ChevronL width="20" height="20"/></button>
+        <button className="icon-btn lightbox__arrow lightbox__arrow--right"
+          onClick={() => onChange((idx + 1) % total)}><Icon.ChevronR width="20" height="20"/></button>
       </div>
       <div style={{
         color: 'rgba(255,255,255,0.7)', fontFamily: 'var(--font-mono)',
