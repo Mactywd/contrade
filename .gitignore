@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 # raw scrape dumps (large, regenerable)
 data/scrapes/
+# process/scratch artifacts
+.superpowers/
+.pytest_cache/
+# raw source material for data/vie_contrade.csv
+Palio di Siena*.html
