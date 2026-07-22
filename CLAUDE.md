@@ -178,7 +178,7 @@ Key filters on `GET /listings`: `contrada` (comma-separated), `tipo` (vendita/af
 
 ## Database
 
-PostgreSQL 16. Alembic migrations in `backend/alembic/versions/`, applied in order 0001→0005:
+PostgreSQL 16. Alembic migrations in `backend/alembic/versions/`, applied in order 0001→0006:
 
 | Migration | Adds |
 |---|---|
