@@ -11,7 +11,7 @@ import re
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import literal_column, select, update
+from sqlalchemy import func, literal_column, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.config import settings
@@ -110,6 +110,14 @@ _ACTOR_INPUT = {
         "detailMode": True,
     },
 }
+
+
+
+def _should_skip_deactivation(listings_found: int, active_count: int) -> bool:
+    """True when the run found fewer than half the currently-active listings
+    for the source: almost certainly a partial scrape, and deactivating on it
+    would wrongly wipe most of the catalog."""
+    return listings_found * 2 < active_count
 
 
 async def run_scraping(source: str) -> dict:
@@ -241,20 +249,39 @@ async def run_scraping(source: str) -> dict:
 
             await db.commit()
 
-        # Deactivate listings not seen in the last 48h from this source
-        cutoff = datetime.now(tz=timezone.utc) - timedelta(hours=48)
+        # Deactivate listings not seen in the last 48h from this source —
+        # unless this run smells like a partial scrape (actor flakiness or
+        # portal rate-limiting can return a fraction of the catalog; seen
+        # live 2026-07-22: 64 items vs ~350 active, which deactivated 284
+        # perfectly valid listings).
+        deactivated_count = 0
         async with AsyncSessionLocal() as db:
-            deactivate_stmt = (
-                update(Listing)
-                .where(Listing.source == source)
-                .where(Listing.scraped_at < cutoff)
-                .where(Listing.is_active.is_(True))
-                .values(is_active=False)
-                .returning(Listing.id)
+            active_count = (
+                await db.execute(
+                    select(func.count())
+                    .select_from(Listing)
+                    .where(Listing.source == source, Listing.is_active.is_(True))
+                )
+            ).scalar_one()
+        if _should_skip_deactivation(listings_found, active_count):
+            logger.warning(
+                "skipping deactivation for %s: run found %d items vs %d active — partial scrape?",
+                source, listings_found, active_count,
             )
-            result = await db.execute(deactivate_stmt)
-            deactivated_count = len(result.fetchall())
-            await db.commit()
+        else:
+            cutoff = datetime.now(tz=timezone.utc) - timedelta(hours=48)
+            async with AsyncSessionLocal() as db:
+                deactivate_stmt = (
+                    update(Listing)
+                    .where(Listing.source == source)
+                    .where(Listing.scraped_at < cutoff)
+                    .where(Listing.is_active.is_(True))
+                    .values(is_active=False)
+                    .returning(Listing.id)
+                )
+                result = await db.execute(deactivate_stmt)
+                deactivated_count = len(result.fetchall())
+                await db.commit()
 
         # Recompute the static quality score for ALL active listings (both
         # sources): the price/sqm median moved with this ingestion. Must

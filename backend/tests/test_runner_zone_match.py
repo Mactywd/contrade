@@ -60,3 +60,26 @@ def test_single_segment_itself_ambiguous_surfaces_its_candidates(tmp_path):
     assert result.contrada is None
     assert result.confidence == "uncertain"
     assert sorted(result.candidates) == ["Bruco", "Giraffa"]
+
+
+class TestDeactivationGuard:
+    """A thin scrape (actor flakiness / portal rate-limiting) must not wipe
+    the catalog: deactivation is skipped when the run found fewer than half
+    the currently-active listings for the source."""
+
+    def test_thin_run_skips(self):
+        from app.scraping.runner import _should_skip_deactivation
+        assert _should_skip_deactivation(64, 348) is True
+
+    def test_full_run_proceeds(self):
+        from app.scraping.runner import _should_skip_deactivation
+        assert _should_skip_deactivation(300, 348) is False
+
+    def test_fresh_db_proceeds(self):
+        from app.scraping.runner import _should_skip_deactivation
+        assert _should_skip_deactivation(297, 0) is False
+        assert _should_skip_deactivation(0, 0) is False
+
+    def test_exact_half_proceeds(self):
+        from app.scraping.runner import _should_skip_deactivation
+        assert _should_skip_deactivation(174, 348) is False
