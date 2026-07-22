@@ -5,6 +5,7 @@ from sqlalchemy import (
     Boolean,
     DateTime,
     Enum,
+    Float,
     Index,
     Integer,
     Numeric,
@@ -53,6 +54,8 @@ class Listing(Base):
     contrada_candidates: Mapped[list[str]] = mapped_column(
         ARRAY(String), nullable=False, default=list, server_default="{}"
     )
+
+    quality_score: Mapped[float | None] = mapped_column(Float)
 
     lat: Mapped[float | None] = mapped_column(Numeric(9, 6))
     lng: Mapped[float | None] = mapped_column(Numeric(9, 6))
