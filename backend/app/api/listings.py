@@ -2,7 +2,7 @@ import math
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, select
+from sqlalchemy import extract, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.database import get_db
@@ -55,7 +55,7 @@ async def list_listings(
     floor_min: int | None = None,
     floor_max: int | None = None,
     source: str | None = Query(None, pattern="^(immobiliare|idealista)$"),
-    sort: str = Query("newest", pattern="^(newest|price_asc|price_desc|size_asc)$"),
+    sort: str = Query("best", pattern="^(best|newest|price_asc|price_desc|size_asc)$"),
     page: int = Query(1, ge=1),
     per_page: int = Query(24, ge=1, le=48),
 ):
@@ -97,8 +97,15 @@ async def list_listings(
         stmt = stmt.order_by(Listing.price.desc().nullslast())
     elif sort == "size_asc":
         stmt = stmt.order_by(Listing.size.asc().nullslast())
-    else:
+    elif sort == "newest":
         stmt = stmt.order_by(Listing.scraped_at.desc())
+    else:  # "best": static quality + freshness bonus (20 pts, linear decay to 0 over 60 days)
+        age_days = extract("epoch", func.now() - Listing.first_seen_at) / 86400.0
+        freshness = 20.0 * func.greatest(0.0, 1.0 - age_days / 60.0)
+        stmt = stmt.order_by(
+            (Listing.quality_score + freshness).desc().nullslast(),
+            Listing.scraped_at.desc(),
+        )
 
     stmt = stmt.offset((page - 1) * per_page).limit(per_page)
     rows = (await db.execute(stmt)).scalars().all()
