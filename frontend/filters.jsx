@@ -1,7 +1,5 @@
 // FilterSidebar component
 
-const { useState: useStateF, useEffect: useEffectF, useMemo: useMemoF } = React;
-
 const FLOOR_LABELS = ['T', '1°', '2°', '3°', '4°', '4°+'];
 window.FLOOR_LABELS = FLOOR_LABELS;
 

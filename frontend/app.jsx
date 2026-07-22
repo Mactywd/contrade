@@ -243,7 +243,7 @@ function GridSkeleton() {
   );
 }
 
-// ---------- ListingCard (overrides window.ListingCard with image-aware version) ----------
+// ---------- ListingCard ----------
 
 function ListingCard({ listing }) {
   return (
@@ -360,19 +360,6 @@ function HomePage() {
 
   return (
     <>
-      {/* <section className="hero">
-        <div className="hero__eyebrow">Siena · 17 contrade · 3 terzi</div>
-        <h1 className="hero__title">
-          Cerca casa <em>per contrada.</em><br/>
-          Un solo posto, due portali, zero rumore.
-        </h1>
-        <p className="hero__sub">
-          Annunci di vendita e affitto raccolti automaticamente da Immobiliare.it
-          e Idealista, mappati sulle contrade ufficiali. Nessuna intermediazione,
-          un click per andare alla fonte.
-        </p>
-      </section> */}
-
       <div className="mobile-toolbar">
         <button className="btn btn--ghost mobile-toolbar__btn" onClick={() => setDrawerOpen(true)}>
           <Icon.Filter width="16" height="16"/> Filtri e contrade

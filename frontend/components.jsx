@@ -1,6 +1,5 @@
 // Shared components for Casa in Contrada
-
-const { useState, useEffect, useMemo, useRef, useCallback } = React;
+// (tutti stateless: nessun hook React usato qui)
 
 // ---------- Utilities ----------
 
@@ -172,39 +171,6 @@ function SpecsBar({ listing, variant = "card" }) {
   );
 }
 window.SpecsBar = SpecsBar;
-
-// ---------- ListingCard ----------
-
-function ListingCard({ listing }) {
-  return (
-    <a href={`/annuncio/${listing.id}`} onClick={window.onLinkClick} className="card">
-      <div className="card__media">
-        <PlaceholderImage seed={listing.images[0]?.seed || 0} label="foto principale" contrada={listing.contrada}/>
-        <div className="card__media-top">
-          <ContradaBadge contrada={listing.contrada} confidence={listing.contrada_confidence}/>
-        </div>
-        <div className="card__media-bottom">
-          <SourceBadge source={listing.source}/>
-        </div>
-        <div className="card__media-count">
-          {listing.images.length} foto
-        </div>
-      </div>
-      <div className="card__body">
-        <div className="card__price-row">
-          <PriceDisplay price={listing.price} type={listing.listing_type} perSqm={listing.price_per_sqm} size="sm"/>
-          <span className="card__type" data-type={listing.listing_type}>
-            {listing.listing_type === 'vendita' ? 'Vendita' : 'Affitto'}
-          </span>
-        </div>
-        <h3 className="card__title">{listing.title}</h3>
-        <div className="card__address">{listing.address_raw.replace(', Siena', '')}</div>
-        <SpecsBar listing={listing} variant="card"/>
-      </div>
-    </a>
-  );
-}
-window.ListingCard = ListingCard;
 
 // ---------- EmptyState ----------
 
