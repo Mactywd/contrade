@@ -3,6 +3,10 @@
 Real estate search for Siena, filtered by the city's 17 historical contrade.
 Users pick a contrada; the app shows matching listings scraped from Immobiliare.it and Idealista.
 
+Full top-down documentation of the codebase (architecture → per-file detail, including where the planned SSO login plugs in) lives in `CODEBASE.md`.
+
+**Auth**: all auth converges in `backend/app/core/security.py`. `require_admin` protects `/admin/*` (static Bearer = `SECRET_KEY`); `require_user` is attached at router level to `/listings` and `/contrade`, and the same gate covers `/media` via middleware. It is a no-op while `AUTH_ENABLED=false`; flipping it on 401s everything user-facing until `is_authorized()` is implemented (SSO integration with an existing app, currently out of scope). `/api/v1/health` stays public.
+
 ---
 
 ## Architecture
@@ -45,6 +49,7 @@ Migrations run automatically at startup via Alembic (`alembic upgrade head` is c
 | `POSTGRES_*` | see example | DB connection |
 | `APIFY_API_TOKEN` | empty | Apify token, required for scraping to work |
 | `SECRET_KEY` | changeme | Bearer token for `/api/v1/admin/*` |
+| `AUTH_ENABLED` | false | Gate `/listings`, `/contrade`, `/media` behind auth (fail-closed until `core/security.py::is_authorized` is implemented — SSO login planned) |
 | `CORS_ORIGINS` | localhost:3300 | Comma-separated allowed origins |
 
 ---
