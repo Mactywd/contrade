@@ -212,7 +212,12 @@ def _idealista_features(raw: dict) -> list[str]:
     dict plus the top-level `hasLift` and `parkingSpace` fields."""
     features_raw = raw.get("features") or {}
     if not isinstance(features_raw, dict):
-        return [str(f) for f in features_raw]
+        # legacy/list payloads: pass labels through, but translate any stray
+        # camelCase flag strings ("hasAirConditioning") that ended up stored
+        return [
+            _IDEALISTA_FEATURE_LABELS.get(f) or (_humanize_flag(f) if re.match(r"^(has|is)[A-Z]", f) else f)
+            for f in map(str, features_raw)
+        ]
 
     labels = [
         _IDEALISTA_FEATURE_LABELS.get(key) or _humanize_flag(key)

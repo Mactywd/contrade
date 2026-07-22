@@ -95,6 +95,10 @@ class TestIdealistaFeatures:
         raw = {"features": ["terrazzo", "arredato"]}
         assert _idealista_features(raw) == ["terrazzo", "arredato"]
 
+    def test_list_passthrough_translates_stray_camelcase(self):
+        raw = {"features": ["hasAirConditioning", "terrazzo"]}
+        assert _idealista_features(raw) == ["aria condizionata", "terrazzo"]
+
     def test_empty(self):
         assert _idealista_features({}) == []
 
