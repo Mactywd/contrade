@@ -59,6 +59,7 @@ Migrations run automatically at startup via Alembic (`alembic upgrade head` is c
 4. Re-run `ContradaMatcher` against the LLM-resolved street/civic when available; if the LLM confidently found no real street, fall back to `_try_zone_match` (matches zone/district labels directly against the CSV) before giving up
 5. Upsert into `listings` (conflict on `external_id + source`)
 6. Deactivate listings not seen in the last 48 h from that source
+7. Ricalcola `listings.quality_score` per tutti gli annunci attivi (vedi `scraping/quality_score.py`; backfill manuale: `python -m app.scraping.quality_score`)
 
 When ambiguity is real (no single contrada can be assigned), the contested candidate names are kept in `contrada_candidates` (see Contrada matching below) instead of being discarded — this is what lets `/listings?contrada=` and `/contrade` counts include a listing under every contested contrada, not just show a generic "uncertain" flag.
 
@@ -171,7 +172,7 @@ All routes are under `/api/v1/`.
 | POST | `/admin/scraping/trigger` | Bearer | Trigger a manual scraping run |
 | GET | `/admin/scraping/runs` | Bearer | Last 50 scraping run records |
 
-Key filters on `GET /listings`: `contrada` (comma-separated), `tipo` (vendita/affitto), `prezzo_min/max`, `size_min/max`, `rooms_min`, `bathrooms_min`, `floor_min`, `source`, `sort`, `page`, `per_page`. The `contrada` filter matches a listing whose `contrada` **or** `contrada_candidates` overlaps the given names — a contested/uncertain listing is filterable and counted under every contested contrada, not just a single resolved one. Same logic applies to the per-contrada counts in `GET /contrade`.
+Key filters on `GET /listings`: `contrada` (comma-separated), `tipo` (vendita/affitto), `prezzo_min/max`, `size_min/max`, `rooms_min`, `bathrooms_min`, `floor_min`, `source`, `sort` (best — default, quality score + freschezza | newest | price_asc | price_desc | size_asc), `page`, `per_page`. The `contrada` filter matches a listing whose `contrada` **or** `contrada_candidates` overlaps the given names — a contested/uncertain listing is filterable and counted under every contested contrada, not just a single resolved one. Same logic applies to the per-contrada counts in `GET /contrade`.
 
 ---
 
@@ -186,6 +187,7 @@ PostgreSQL 16. Alembic migrations in `backend/alembic/versions/`, applied in ord
 | `0003_listing_address_resolved_via` | `listings.address_resolved_via` (`"llm"` or `"regex"`) |
 | `0004_description_translation_cache` | `description_translation_cache` (LLM translation cache) |
 | `0005_listing_contrada_candidates` | `listings.contrada_candidates` (`ARRAY(String)`, default `{}`) |
+| `0006_listing_quality_score` | `listings.quality_score` (Float, punteggio statico per il sort "best") |
 
 Key tables: `listings` (one row per external listing, upserted on `external_id + source`), `scraping_runs` (log of each ingestion cycle), `address_normalization_cache` / `description_translation_cache` (keyed by content hash, avoid re-calling the LLM for previously seen addresses/descriptions).
 
