@@ -1,53 +1,49 @@
 """
 Admin endpoints — manual scraping trigger and run status.
-Protected by a simple Bearer token (SECRET_KEY from config).
+Protected by a simple Bearer token (SECRET_KEY from config),
+enforced by core/security.py::require_admin.
 """
 
 import asyncio
+from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import settings
+from app.core.security import require_admin
 from app.db.database import get_db
 from app.db.models import ScrapingRun
 from app.scraping.runner import run_scraping
 
-router = APIRouter(prefix="/admin", tags=["admin"])
-_bearer = HTTPBearer()
+router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
+
+# asyncio only keeps weak references to tasks: without a hard reference a
+# fire-and-forget scraping run can be garbage-collected mid-flight.
+_background_tasks: set[asyncio.Task] = set()
 
 
-def _check_auth(creds: HTTPAuthorizationCredentials = Depends(_bearer)):
-    if creds.credentials != settings.secret_key:
-        raise HTTPException(status_code=401, detail="Unauthorized")
+class TriggerRequest(BaseModel):
+    source: Literal["all", "immobiliare", "idealista"] = "all"
 
 
 @router.post("/scraping/trigger")
-async def trigger_scraping(
-    body: dict,
-    _: None = Depends(_check_auth),
-):
-    source = body.get("source", "all")
-    sources = ["immobiliare", "idealista"] if source == "all" else [source]
-
-    if any(s not in ("immobiliare", "idealista") for s in sources):
-        raise HTTPException(status_code=400, detail="Invalid source")
+async def trigger_scraping(body: TriggerRequest):
+    sources = ["immobiliare", "idealista"] if body.source == "all" else [body.source]
 
     async def _run():
         for s in sources:
             await run_scraping(s)
 
-    asyncio.create_task(_run())
+    task = asyncio.create_task(_run())
+    _background_tasks.add(task)
+    task.add_done_callback(_background_tasks.discard)
     return {"status": "started", "sources": sources}
 
 
 @router.get("/scraping/runs")
-async def get_scraping_runs(
-    db: AsyncSession = Depends(get_db),
-    _: None = Depends(_check_auth),
-):
+async def get_scraping_runs(db: AsyncSession = Depends(get_db)):
     rows = (
         await db.execute(
             select(ScrapingRun).order_by(ScrapingRun.started_at.desc()).limit(50)

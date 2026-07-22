@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     openrouter_translation_batch_size: int = 8
 
     secret_key: str = "changeme"
+    # Gate all user-facing routes (listings, contrade, media) behind auth.
+    # Fail-closed until core/security.py::is_authorized is implemented (SSO).
+    auth_enabled: bool = False
     cors_origins: str = "http://localhost:3000"
 
     media_root: str = "/app/media"
