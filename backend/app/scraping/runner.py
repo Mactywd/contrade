@@ -23,6 +23,7 @@ from app.matching.contrada_matcher import MatchResult, get_matcher
 from app.matching.description_translator import translate_descriptions
 from app.scraping.apify_client import ACTOR_IDEALISTA, ACTOR_IMMOBILIARE, get_apify_client
 from app.scraping.normalizer import NORMALIZERS
+from app.scraping.quality_score import recompute_quality_scores
 
 logger = logging.getLogger(__name__)
 
@@ -250,6 +251,16 @@ async def run_scraping(source: str) -> dict:
             result = await db.execute(deactivate_stmt)
             deactivated_count = len(result.fetchall())
             await db.commit()
+
+        # Recompute the static quality score for ALL active listings (both
+        # sources): the price/sqm median moved with this ingestion. Must
+        # never fail the run.
+        try:
+            async with AsyncSessionLocal() as db:
+                rescored = await recompute_quality_scores(db)
+            logger.info("quality score: recomputed for %d active listings", rescored)
+        except Exception:
+            logger.exception("quality score recompute failed; continuing run")
 
         # Drop media files no longer referenced by any listing.
         async with AsyncSessionLocal() as db:
