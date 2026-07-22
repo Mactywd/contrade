@@ -7,6 +7,12 @@ Full top-down documentation of the codebase (architecture → per-file detail, i
 
 **Auth**: all auth converges in `backend/app/core/security.py`. `require_admin` protects `/admin/*` (static Bearer = `SECRET_KEY`); `require_user` is attached at router level to `/listings` and `/contrade`, and the same gate covers `/media` via middleware. It is a no-op while `AUTH_ENABLED=false`; flipping it on 401s everything user-facing until `is_authorized()` is implemented (SSO integration with an existing app, currently out of scope). `/api/v1/health` stays public.
 
+**Integrating/enabling SSO** (full step-by-step guide: `CODEBASE.md` §9):
+1. Implement the SSO flow: a new ungated router (`app/api/auth.py`, mounted WITHOUT `user_gate` under `/api/v1/auth/*`) that verifies the user against the existing app's IdP and issues this app's own session as an HttpOnly cookie — a cookie is mandatory, `/media` `<img>` requests never carry an `Authorization` header.
+2. Implement `is_authorized(request)` in `security.py` (read the cookie, fallback to the `Authorization` header, validate). This is the ONLY function the gates call — no route changes needed.
+3. Frontend: on 401 from `apiFetch` (`data.js`) redirect to the login flow; in split prod (cross-origin) add `credentials: 'include'` to `apiFetch` and use a `SameSite=None; Secure` cookie (`allow_credentials` is already on in CORS).
+4. Only then set `AUTH_ENABLED=true` in the environment's `.env` and recreate the backend (on staging gn1: add it to `.env`, then `docker compose -f docker-compose.staging.yml up -d backend`). Enabling it before implementing `is_authorized()` locks the whole site to 401 (intended fail-closed behavior). Rollback = set it back to `false`.
+
 ---
 
 ## Architecture
