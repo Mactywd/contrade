@@ -182,6 +182,51 @@ def normalize_immobiliare(raw: dict) -> dict | None:
     }
 
 
+# idealista's `features` dict uses camelCase boolean flags; map them to the
+# same readable Italian labels immobiliare's amenities use. Unknown flags fall
+# back to a humanized form of the key ("hasCentralHeating" -> "central heating")
+# so nothing unreadable leaks into the UI.
+_IDEALISTA_FEATURE_LABELS = {
+    "hasAirConditioning": "aria condizionata",
+    "hasTerrace": "terrazzo",
+    "hasGarden": "giardino",
+    "hasSwimmingPool": "piscina",
+    "hasBoxRoom": "cantina",
+    "hasDoubleBathroom": "doppi servizi",
+    "hasStorageRoom": "ripostiglio",
+    "hasBalcony": "balcone",
+    "hasLift": "ascensore",
+    "hasParkingSpace": "posto auto",
+    "isFurnished": "arredato",
+}
+
+
+def _humanize_flag(key: str) -> str:
+    """"hasCentralHeating" -> "central heating"."""
+    key = re.sub(r"^(has|is)(?=[A-Z])", "", key)
+    return re.sub(r"(?<!^)(?=[A-Z])", " ", key).lower().strip()
+
+
+def _idealista_features(raw: dict) -> list[str]:
+    """Readable feature labels from idealista's boolean flags — the `features`
+    dict plus the top-level `hasLift` and `parkingSpace` fields."""
+    features_raw = raw.get("features") or {}
+    if not isinstance(features_raw, dict):
+        return [str(f) for f in features_raw]
+
+    labels = [
+        _IDEALISTA_FEATURE_LABELS.get(key) or _humanize_flag(key)
+        for key, value in features_raw.items()
+        if value
+    ]
+    if raw.get("hasLift"):
+        labels.append("ascensore")
+    parking = raw.get("parkingSpace")
+    if isinstance(parking, dict) and parking.get("hasParkingSpace"):
+        labels.append("posto auto")
+    return labels
+
+
 def normalize_idealista(raw: dict) -> dict | None:
     """
     Normalizes a listing from the dz_omar/idealista-scraper-api Apify actor output.
@@ -224,8 +269,7 @@ def normalize_idealista(raw: dict) -> dict | None:
     images = [img.get("url", "") for img in images_raw if isinstance(img, dict)]
     images = [i for i in images if i]
 
-    features_raw = raw.get("features") or {}
-    features = [k for k, v in features_raw.items() if v] if isinstance(features_raw, dict) else list(features_raw)
+    features = _idealista_features(raw)
 
     return {
         "external_id": external_id,

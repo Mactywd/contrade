@@ -10,7 +10,7 @@ integers where 0 == ground floor.
 
 import pytest
 
-from app.scraping.normalizer import _parse_floor
+from app.scraping.normalizer import _idealista_features, _parse_floor
 
 
 @pytest.mark.parametrize(
@@ -46,3 +46,54 @@ from app.scraping.normalizer import _parse_floor
 )
 def test_parse_floor(value, expected):
     assert _parse_floor(value) == expected
+
+
+class TestIdealistaFeatures:
+    """idealista's `features` is a dict of camelCase boolean flags
+    ("hasAirConditioning": true); immobiliare's amenities are readable Italian
+    labels ("aria condizionata"). `_idealista_features` translates the former
+    into the latter so both sources render consistently in the UI."""
+
+    def test_true_flags_become_italian_labels(self):
+        raw = {"features": {
+            "hasAirConditioning": True,
+            "hasTerrace": True,
+            "hasGarden": True,
+            "hasSwimmingPool": True,
+            "hasBoxRoom": True,
+        }}
+        assert _idealista_features(raw) == [
+            "aria condizionata", "terrazzo", "giardino", "piscina", "cantina",
+        ]
+
+    def test_false_flags_are_dropped(self):
+        raw = {"features": {"hasAirConditioning": False, "hasTerrace": True}}
+        assert _idealista_features(raw) == ["terrazzo"]
+
+    def test_double_bathroom(self):
+        raw = {"features": {"hasDoubleBathroom": True}}
+        assert _idealista_features(raw) == ["doppi servizi"]
+
+    def test_unknown_flag_is_humanized_not_camelcase(self):
+        raw = {"features": {"hasCentralHeating": True}}
+        assert _idealista_features(raw) == ["central heating"]
+
+    def test_top_level_lift_and_parking(self):
+        raw = {
+            "features": {},
+            "hasLift": True,
+            "parkingSpace": {"hasParkingSpace": True, "isParkingSpaceIncludedInPrice": True},
+        }
+        assert _idealista_features(raw) == ["ascensore", "posto auto"]
+
+    def test_lift_false_or_missing_parking_add_nothing(self):
+        assert _idealista_features({"features": {}, "hasLift": False}) == []
+        assert _idealista_features({"features": {}, "parkingSpace": None}) == []
+
+    def test_non_dict_features_passthrough(self):
+        # seed/legacy data may carry a plain list of labels already
+        raw = {"features": ["terrazzo", "arredato"]}
+        assert _idealista_features(raw) == ["terrazzo", "arredato"]
+
+    def test_empty(self):
+        assert _idealista_features({}) == []
