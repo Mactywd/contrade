@@ -123,7 +123,7 @@ Sulla macchina backend, con un `.env` (Postgres, `SECRET_KEY`, `CORS_ORIGINS` = 
 docker compose -f docker-compose.prod.backend.yml pull
 docker compose -f docker-compose.prod.backend.yml up -d
 ```
-Le migration Alembic girano automaticamente all'avvio del backend. Traefik rotta `api.contrade.goldenhourai.it` direttamente su uvicorn (nessun Nginx sul backend).
+Le migration Alembic girano automaticamente all'avvio del backend. Traefik rotta `api.contrade.goldenhourai.it` direttamente su uvicorn (nessun Nginx sul backend). Dopo il primo deploy con la migration 0006, popolare `quality_score` con `docker compose -f docker-compose.prod.backend.yml exec backend python -m app.scraping.quality_score` (oppure lanciare un ciclo di scraping): senza, il sort di default "best" degrada a "più recenti".
 
 ### Deploy prod — frontend (altro team)
 

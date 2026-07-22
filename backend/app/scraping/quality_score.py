@@ -13,7 +13,6 @@ upsert time would drift). Freshness is NOT part of this score: it is
 added at query time in the listings API.
 
 Standalone backfill:
-    python -m app.scraping.cli  # or:
     python -m app.scraping.quality_score
 """
 
@@ -49,6 +48,8 @@ def _completeness_points(
 
 
 def _price_points(price_per_sqm: int | None, median_price_per_sqm: float | None) -> float:
+    # Truthiness on purpose: 0 is junk data, treated as missing; also guards
+    # the median==0 division.
     if not price_per_sqm or not median_price_per_sqm:
         return _PRICE_NEUTRAL
     ratio = price_per_sqm / median_price_per_sqm
