@@ -636,23 +636,23 @@ function DetailPage({ id }) {
           <div className="stats-grid">
             <div className="stat">
               <span className="stat__label">Superficie</span>
-              <span className="stat__value">{listing.size ?? '—'}</span>
+              <span className="stat__value">{listing.size ?? '–'}</span>
               <span className="stat__sub">mq</span>
             </div>
             <div className="stat">
               <span className="stat__label">Camere</span>
-              <span className="stat__value">{listing.rooms ?? '—'}</span>
+              <span className="stat__value">{listing.rooms ?? '–'}</span>
               <span className="stat__sub">{listing.rooms === 1 ? 'camera' : 'camere'}</span>
             </div>
             <div className="stat">
               <span className="stat__label">Bagni</span>
-              <span className="stat__value">{listing.bathrooms ?? '—'}</span>
+              <span className="stat__value">{listing.bathrooms ?? '–'}</span>
               <span className="stat__sub">{listing.bathrooms === 1 ? 'bagno' : 'bagni'}</span>
             </div>
             <div className="stat">
               <span className="stat__label">Piano</span>
               <span className="stat__value">
-                {listing.floor == null ? '—' : listing.floor === 0 ? 'T' : listing.floor}
+                {listing.floor == null ? '–' : listing.floor === 0 ? 'T' : listing.floor}
                 {listing.floor_total != null && <span style={{ fontSize: 18, color: 'var(--ink-3)' }}>/{listing.floor_total}</span>}
               </span>
               <span className="stat__sub">{listing.floor === 0 ? 'terra' : listing.floor_total ? `di ${listing.floor_total}` : ''}</span>

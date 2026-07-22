@@ -159,7 +159,7 @@ function FilterSidebar({ filters, setFilters, counts, onClose, mobile = false })
             value={filters.prezzo_min}
             onChange={e => update({ prezzo_min: e.target.value })}
           />
-          <span className="range-inputs__sep">—</span>
+          <span className="range-inputs__sep">–</span>
           <input
             className="input"
             type="number"
@@ -176,7 +176,7 @@ function FilterSidebar({ filters, setFilters, counts, onClose, mobile = false })
         <div className="range-inputs">
           <input className="input" type="number" placeholder="Da" value={filters.size_min}
             onChange={e => update({ size_min: e.target.value })}/>
-          <span className="range-inputs__sep">—</span>
+          <span className="range-inputs__sep">–</span>
           <input className="input" type="number" placeholder="A" value={filters.size_max}
             onChange={e => update({ size_max: e.target.value })}/>
         </div>

@@ -85,7 +85,7 @@ def _build_title(property_type: str | None, rooms: int | None, size: int | None,
         parts.append(f"{size} m²")
     title = ", ".join(parts)
     if location:
-        title = f"{title} — {location}"
+        title = f"{title} · {location}"
     return title
 
 

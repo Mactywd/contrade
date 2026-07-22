@@ -2,10 +2,10 @@
 Static quality score (0-100) behind the "best" sort.
 
 Components:
-  - contrada match confidence (40)
-  - listing completeness       (35)
+  - contrada match confidence (25)
+  - listing completeness       (40)
   - price competitiveness vs the median price/sqm of active
-    listings of the same listing_type (25)
+    listings of the same listing_type (35)
 
 Recomputed for ALL active listings at the end of every scraping run
 (the median depends on the whole dataset, so per-item computation at
@@ -26,8 +26,13 @@ from app.db.models import Listing
 
 logger = logging.getLogger(__name__)
 
-_CONFIDENCE_POINTS = {"certain": 40.0, "probable": 28.0, "uncertain": 16.0, "none": 0.0}
-_PRICE_NEUTRAL = 12.0
+# Weights rebalanced 2026-07-22: confidence 40 -> 25. immobiliare hides the
+# street on ~half its listings (confidence "none"), so a 40-point confidence
+# component pushed idealista to the top of the "best" sort almost by source
+# alone. Freed points went to completeness (35 -> 40) and price (25 -> 35).
+_CONFIDENCE_POINTS = {"certain": 25.0, "probable": 18.0, "uncertain": 10.0, "none": 0.0}
+_PRICE_FULL = 35.0
+_PRICE_NEUTRAL = 17.0
 
 
 def _completeness_points(
@@ -38,9 +43,9 @@ def _completeness_points(
     bathrooms: int | None,
     floor: int | None,
 ) -> float:
-    points = min(images_count, 8) / 8 * 15.0
+    points = min(images_count, 8) / 8 * 18.0
     if description and len(description.strip()) >= 200:
-        points += 8.0
+        points += 10.0
     for value in (size, rooms, bathrooms, floor):
         if value is not None:
             points += 3.0
@@ -54,11 +59,11 @@ def _price_points(price_per_sqm: int | None, median_price_per_sqm: float | None)
         return _PRICE_NEUTRAL
     ratio = price_per_sqm / median_price_per_sqm
     if ratio <= 0.8:
-        return 25.0
+        return _PRICE_FULL
     if ratio >= 1.3:
         return 0.0
     if ratio <= 1.0:
-        return 25.0 - (ratio - 0.8) / 0.2 * (25.0 - _PRICE_NEUTRAL)
+        return _PRICE_FULL - (ratio - 0.8) / 0.2 * (_PRICE_FULL - _PRICE_NEUTRAL)
     return _PRICE_NEUTRAL - (ratio - 1.0) / 0.3 * _PRICE_NEUTRAL
 
 

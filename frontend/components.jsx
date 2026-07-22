@@ -5,7 +5,7 @@ const { useState, useEffect, useMemo, useRef, useCallback } = React;
 // ---------- Utilities ----------
 
 const formatPrice = (price, type) => {
-  if (price == null) return "—";
+  if (price == null) return "–";
   const formatted = new Intl.NumberFormat('it-IT').format(price);
   return type === 'affitto' ? `€ ${formatted}/mese` : `€ ${formatted}`;
 };
