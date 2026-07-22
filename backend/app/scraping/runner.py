@@ -104,6 +104,10 @@ _ACTOR_INPUT = {
             {"url": "https://www.idealista.it/affitto-case/siena/centro-storico/"},
         ],
         "desiredResults": 400,
+        # Detail payload (different schema, handled by _normalize_idealista_detail):
+        # full-res images (1500px vs the 480x360 search covers), real street in
+        # ubication.title, native-Italian description. ~2.5x actor cost per item.
+        "detailMode": True,
     },
 }
 

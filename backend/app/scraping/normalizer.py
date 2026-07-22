@@ -227,12 +227,111 @@ def _idealista_features(raw: dict) -> list[str]:
     return labels
 
 
+# detailMode features live in `moreCharacteristics` as plain booleans with yet
+# another naming scheme; same Italian vocabulary as the search-mode map above.
+_IDEALISTA_DETAIL_FEATURE_LABELS = {
+    "lift": "ascensore",
+    "garden": "giardino",
+    "swimmingPool": "piscina",
+    "boxroom": "cantina",
+    "isPenthouse": "attico",
+    "isDuplex": "duplex",
+    "isInTopFloor": "ultimo piano",
+}
+
+
+def _clean_detail_address(title: str) -> str:
+    """ubication.title as seen live: "Via di Calzoleria, 24" (fine),
+    "Via di Calzoleria, 53100" (postal code where the civic would be),
+    "Via Lombarde Nn" ("Nn" = no number). Strip the junk so the civic
+    extractor doesn't read a CAP as a house number."""
+    title = re.sub(r"\s+Nn\b", "", title).strip()
+    civic_match = re.search(r",\s*(\d+)\s*$", title)
+    if civic_match and int(civic_match.group(1)) > 999:
+        title = title[: civic_match.start()].strip()
+    return title
+
+
+def _normalize_idealista_detail(raw: dict) -> dict | None:
+    """Normalizes a detailMode item (actor input `detailMode: true`): full-res
+    images, native-Italian description, `ubication`/`moreCharacteristics`
+    instead of the search payload's flat fields."""
+    external_id = str(raw.get("propertyId") or raw.get("adid") or "")
+    if not external_id:
+        return None
+
+    chars = raw.get("moreCharacteristics") or {}
+    ubication = raw.get("ubication") or {}
+
+    operation = str(raw.get("operation") or "").lower()
+    listing_type = "affitto" if "rent" in operation or "affitto" in operation else "vendita"
+
+    price = _safe_int(raw.get("price")) or _safe_int((raw.get("priceInfo") or {}).get("amount"))
+    size = _safe_int(chars.get("constructedArea"))
+    price_per_sqm = price // size if price and size and size > 0 else None
+
+    address_raw = _clean_detail_address(str(ubication.get("title") or ""))
+    civic_number, civic_letter = _extract_civic(address_raw)
+    street_name = _extract_street(address_raw)
+
+    matcher = get_matcher()
+    match = matcher.match(address_raw) if address_raw else None
+
+    images_raw = (raw.get("multimedia") or {}).get("images") or []
+    images = [img.get("url", "") for img in images_raw if isinstance(img, dict)]
+    images = [i for i in images if i]
+
+    features = [
+        label
+        for key, label in _IDEALISTA_DETAIL_FEATURE_LABELS.items()
+        if chars.get(key)
+    ]
+    if chars.get("housingFurnitures") == "furnished":
+        features.append("arredato")
+
+    return {
+        "external_id": external_id,
+        "source": "idealista",
+        "source_url": f"https://www.idealista.it/immobile/{external_id}/",
+        "listing_type": listing_type,
+        "title": _idealista_type_it((raw.get("detailedType") or {}).get("typology"))
+        or _idealista_type_it(raw.get("extendedPropertyType")),
+        "description": raw.get("propertyComment"),
+        "price": price,
+        "price_per_sqm": price_per_sqm,
+        "size": size,
+        "rooms": _safe_int(chars.get("roomNumber")),
+        "bathrooms": _safe_int(chars.get("bathNumber")),
+        "floor": _parse_floor(chars.get("floor")),
+        "floor_total": None,
+        "address_raw": address_raw,
+        "street_name": street_name,
+        "civic_number": civic_number,
+        "civic_letter": civic_letter,
+        "contrada": match.contrada if match else None,
+        "contrada_confidence": match.confidence if match else "none",
+        "contrada_candidates": match.candidates if match else [],
+        "lat": ubication.get("latitude"),
+        "lng": ubication.get("longitude"),
+        "images": images[:10],
+        "features": features,
+        "raw_data": raw,
+        "scraped_at": _now(),
+    }
+
+
 def normalize_idealista(raw: dict) -> dict | None:
     """
     Normalizes a listing from the dz_omar/idealista-scraper-api Apify actor output.
+    Dispatches on payload shape: detailMode items carry `moreCharacteristics`,
+    search items don't. The search branch stays for stored raw_data and as a
+    rollback path if detailMode is ever turned off.
     """
     if raw.get("error"):
         return None
+
+    if "moreCharacteristics" in raw:
+        return _normalize_idealista_detail(raw)
 
     external_id = str(raw.get("propertyCode") or "")
     if not external_id:

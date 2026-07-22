@@ -65,7 +65,9 @@ When ambiguity is real (no single contrada can be assigned), the contested candi
 
 Actors used: `p9QZzUdBCGXMDuKad` (memo23/immobiliare-scraper) and `oJTRDX4iyfR3erNnv` (dz_omar/idealista-scraper-api), configured in `apify_client.py`. Search URLs (Siena, vendita + affitto) and per-actor input live in `runner.py`'s `_ACTOR_INPUT`. Requires `APIFY_API_TOKEN` in `.env`.
 
-Each actor's real output is deeply nested and actor-specific — immobiliare flattens most fields into a `_enhanced` convenience object, idealista is flatter with `multimedia.images[].url` etc. See `normalizer.py` for the exact field mapping; don't trust the actors' public doc pages for field names, they're inaccurate — inspect a live item instead (`ApifyClient.scrape(...)` with `maxItems`/`desiredResults` small).
+Each actor's real output is deeply nested and actor-specific — immobiliare flattens most fields into a `_enhanced` convenience object, idealista is flatter with `multimedia.images[].url` etc. See `normalizer.py` for the exact field mapping; don't trust the actors' public doc pages for field names, they're inaccurate — inspect a live item instead (`ApifyClient.scrape(...)` with `maxItems`/`desiredResults` small; idealista's `desiredResults` minimum is 10).
+
+The idealista actor runs with `detailMode: true`: the search-mode payload only carries 480×360 cover images (signed opaque CDN URLs, not upgradable), while detail mode returns full-res (~1500px) images, the real street in `ubication.title` and a native-Italian description in `propertyComment` — at ~2.5× actor cost per item. The detail payload has a completely different schema (`moreCharacteristics`, `ubication`, no `features` dict); `normalize_idealista` dispatches on shape, keeping the search-mode branch for stored `raw_data` and rollback. Reference dumps of both shapes live in `data/scrapes/` (git-ignored, regenerable).
 
 ### Running scraping
 
