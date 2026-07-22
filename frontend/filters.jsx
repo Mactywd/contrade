@@ -16,7 +16,7 @@ const DEFAULT_FILTERS = {
   bathrooms_min: 0,
   floor_lo: 0,             // 0=T … 5=4°+
   floor_hi: 5,
-  sort: 'newest',
+  sort: 'best',
 };
 window.DEFAULT_FILTERS = DEFAULT_FILTERS;
 

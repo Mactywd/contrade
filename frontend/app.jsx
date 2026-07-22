@@ -375,6 +375,7 @@ function HomePage() {
               <div className="select-wrap">
                 <select id="sort" className="select" value={filters.sort}
                   onChange={e => setFilters({ ...filters, sort: e.target.value })}>
+                  <option value="best">Migliori</option>
                   <option value="newest">Più recenti</option>
                   <option value="price_asc">Prezzo crescente</option>
                   <option value="price_desc">Prezzo decrescente</option>

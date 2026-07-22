@@ -66,7 +66,7 @@ window.API = {
    * Returns { listings, total, page, per_page, total_pages }
    */
   async fetchListings({ contrade = [], tipo, prezzo_min, prezzo_max, size_min, size_max,
-    rooms_min, bathrooms_min, floor_lo = 0, floor_hi = 5, source, sort = 'newest', page = 1, per_page = 12 } = {}) {
+    rooms_min, bathrooms_min, floor_lo = 0, floor_hi = 5, source, sort = 'best', page = 1, per_page = 12 } = {}) {
     const params = { sort, page, per_page };
     if (contrade.length > 0) params.contrada = contrade.join(',');
     if (tipo && tipo !== 'tutti') params.tipo = tipo;
