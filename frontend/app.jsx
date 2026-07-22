@@ -46,16 +46,41 @@ function savePage(page) {
   try { sessionStorage.setItem(PAGE_KEY, String(page)); } catch (e) { /* ignore */ }
 }
 
-// ---------- Router (hash-based) ----------
+// ---------- Router (History API) ----------
+// Nginx already falls back to index.html (try_files), so /annuncio/<id> is
+// served directly; asset URLs in index.html must stay root-absolute for this
+// to work from nested paths.
+
+function navigate(to) {
+  window.history.pushState(null, '', to);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+}
+window.navigate = navigate;
+
+// SPA navigation on plain left-clicks only — modified clicks (new tab etc.)
+// keep native behavior.
+function onLinkClick(e) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  navigate(e.currentTarget.getAttribute('href'));
+}
+window.onLinkClick = onLinkClick;
 
 function useRoute() {
-  const [hash, setHash] = useState(window.location.hash || '#/');
+  const [path, setPath] = useState(() => {
+    // legacy shared links (/#/annuncio/<id>) keep working: normalize on load
+    const legacy = (window.location.hash || '').replace(/^#/, '');
+    if (legacy && legacy !== '/') {
+      window.history.replaceState(null, '', legacy);
+      return legacy;
+    }
+    return window.location.pathname || '/';
+  });
   useEffect(() => {
-    const onChange = () => setHash(window.location.hash || '#/');
-    window.addEventListener('hashchange', onChange);
-    return () => window.removeEventListener('hashchange', onChange);
+    const onChange = () => setPath(window.location.pathname || '/');
+    window.addEventListener('popstate', onChange);
+    return () => window.removeEventListener('popstate', onChange);
   }, []);
-  const path = hash.replace(/^#/, '') || '/';
   if (path === '/' || path === '') return { name: 'home' };
   const m = path.match(/^\/annuncio\/(.+)$/);
   if (m) return { name: 'detail', id: m[1] };
@@ -109,7 +134,7 @@ function AppHeader({ total }) {
     <header className="app-header">
       <div className="app-header__inner">
         <div className="brand">
-          <a href="#/" className="brand__mark">Casa in Contrada</a>
+          <a href="/" onClick={onLinkClick} className="brand__mark">Casa in Contrada</a>
           <a href="https://goldenhourai.it" target="_blank" rel="noopener noreferrer" className="brand__by">
             by GoldenHour AI
           </a>
@@ -222,7 +247,7 @@ function GridSkeleton() {
 
 function ListingCard({ listing }) {
   return (
-    <a href={`#/annuncio/${listing.id}`} className="card">
+    <a href={`/annuncio/${listing.id}`} onClick={onLinkClick} className="card">
       <div className="card__media">
         <ListingImage images={listing.images} contrada={listing.contrada} label="foto principale"/>
         <div className="card__media-top">
@@ -541,7 +566,7 @@ function DetailPage({ id }) {
   if (loading) {
     return (
       <div className="detail">
-        <a href="#/" className="back-link">
+        <a href="/" onClick={onLinkClick} className="back-link">
           <Icon.ChevronL width="14" height="14"/> Torna alla ricerca
         </a>
         <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--ink-3)' }}>
@@ -554,7 +579,7 @@ function DetailPage({ id }) {
   if (error || !listing) {
     return (
       <div className="detail">
-        <a href="#/" className="back-link">
+        <a href="/" onClick={onLinkClick} className="back-link">
           <Icon.ChevronL width="14" height="14"/> Torna alla ricerca
         </a>
         <EmptyState/>
@@ -566,7 +591,7 @@ function DetailPage({ id }) {
 
   return (
     <div className="detail">
-      <a href="#/" className="back-link">
+      <a href="/" onClick={onLinkClick} className="back-link">
         <Icon.ChevronL width="14" height="14"/> Torna alla ricerca
       </a>
 

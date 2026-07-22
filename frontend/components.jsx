@@ -177,7 +177,7 @@ window.SpecsBar = SpecsBar;
 
 function ListingCard({ listing }) {
   return (
-    <a href={`#/annuncio/${listing.id}`} className="card">
+    <a href={`/annuncio/${listing.id}`} onClick={window.onLinkClick} className="card">
       <div className="card__media">
         <PlaceholderImage seed={listing.images[0]?.seed || 0} label="foto principale" contrada={listing.contrada}/>
         <div className="card__media-top">
