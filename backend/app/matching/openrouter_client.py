@@ -20,6 +20,22 @@ OPENROUTER_BASE = "https://openrouter.ai/api/v1"
 # headroom for the largest configured batch size, not just a single-item call.
 _TIMEOUT_SECONDS = 180
 
+
+def _strip_nul(value):
+    """Remove NUL (0x00) from a model-generated string.
+
+    PostgreSQL text/varchar and jsonb both reject 0x00, and the caches insert a
+    whole batch in one statement — so a single NUL anywhere in a model response
+    aborts the entire scraping run for that source. Models emit one rarely but
+    do (seen from deepseek/deepseek-v4-flash on 2026-09-02); the portal payloads
+    themselves are clean, so this is the boundary to sanitize.
+
+    Non-string values (None, ints) pass through untouched.
+    """
+    if not isinstance(value, str):
+        return value
+    return value.replace("\x00", "")
+
 _SYSTEM_PROMPT = """\
 You extract street name and civic (house) number from real-estate listing \
 addresses in Siena, Italy. Addresses are messy: some omit the street type \
@@ -204,7 +220,10 @@ class OpenRouterClient:
                 continue
             if not isinstance(i, int) or not (0 <= i < expected_count):
                 continue
-            if not isinstance(text, str) or not text.strip():
+            if not isinstance(text, str):
+                continue
+            text = _strip_nul(text)
+            if not text.strip():
                 continue
             parsed[i] = text
         return parsed
@@ -234,10 +253,13 @@ class OpenRouterClient:
             if not isinstance(i, int) or not (0 <= i < expected_count):
                 logger.debug("Dropping out-of-range OpenRouter result index: %r", entry)
                 continue
+            # A street_name/civic_letter that is nothing but NULs sanitizes to
+            # "", which the matcher would treat as a real (blank) street — so
+            # collapse the empty result back to None.
             parsed[i] = {
-                "street_name": entry.get("street_name"),
+                "street_name": _strip_nul(entry.get("street_name")) or None,
                 "civic_number": entry.get("civic_number"),
-                "civic_letter": entry.get("civic_letter"),
+                "civic_letter": _strip_nul(entry.get("civic_letter")) or None,
             }
         return parsed
 
